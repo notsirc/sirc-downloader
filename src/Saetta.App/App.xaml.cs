@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Markup;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Saetta.Contratti;
 
@@ -15,6 +17,9 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Disegna il processore: aprire la scheda grafica costa circa 60 MB, che non tornano nemmeno chiudendo tutte le finestre.
+        // Durante un download il consumo misurato e' lo stesso. Chi la vuole la accende nelle impostazioni.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = Thread.CurrentThread.CurrentCulture = Thread.CurrentThread.CurrentUICulture = Formato.Italiano;
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("it-IT")));
         DispatcherUnhandledException += SuErrore;

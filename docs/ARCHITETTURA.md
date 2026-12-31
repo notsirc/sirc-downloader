@@ -76,7 +76,7 @@ Regole comuni, controllate prima di leggere il corpo:
 
 | Percorso | Token | Richiesta | Risposta |
 |---|---|---|---|
-| `/v1/stato` | facoltativo | `{}` | `{"app":"Saetta","nome":"<Marchio.Nome>","versione":"1.1.0","collegato":true}`; `app` è fisso, `nome` è quello da mostrare |
+| `/v1/stato` | facoltativo | `{}` | `{"app":"Saetta","nome":"<Marchio.Nome>","versione":"1.2.0","collegato":true}`; `app` è fisso, `nome` è quello da mostrare |
 | `/v1/abbina` | no | `{"nome":"Chrome","codice":"123456"}` | `200 {"token":"..."}` se l'utente accetta, altrimenti `403`. Attesa fino a 60 s, una richiesta alla volta (`429`). |
 | `/v1/scarica` | `Authorization: Bearer <token>` | vedi sotto | `{"accettato":true}` o `{"accettato":false}`; `401` se il token non vale più |
 
@@ -118,6 +118,15 @@ Un solo eseguibile per .NET Framework 4, presente in ogni Windows 10 e 11, con d
 4. Riapre il programma. Se cade nei primi 8 secondi con un errore, torna la versione di prima.
 
 Si toccano solo i nomi scritti in `file-installati.txt`. `dati` non può farne parte.
+
+## Memoria
+
+Vicino all'orologio il programma deve pesare poco: circa 20 MB privati se non si apre mai la finestra, sotto i 40 dopo l'uso.
+
+- **Le finestre le disegna il processore** (`RenderMode.SoftwareOnly`, deciso in `App` prima di ogni finestra). La scheda grafica costa circa 60 MB che Windows non restituisce fino alla chiusura del programma, e durante un download il processore lavora lo stesso. Si può accendere nelle impostazioni (`UsaSchedaGrafica`).
+- **`Regia.Finestra` è `null` quando la finestra è chiusa.** Si crea in `MostraFinestra()` e si distrugge alla chiusura: chi vive più a lungo di lei non deve tenerne un riferimento o un evento. Filtro, selezione e colonne passano da `FinestraPrincipale.Aspetto`. Le finestre legate a lei, come un rinnovo in attesa, si staccano prima e restano aperte.
+- **`Riposo`** restituisce la memoria a Windows una volta sola, dopo 30 secondi senza download al lavoro e senza finestre. Mai durante un download.
+- **I buffer di rete** stanno in una riserva comune ai download attivi (`Nucleo.PrendiBuffer`), che sparisce con l'ultimo di loro.
 
 ## Compilazione
 

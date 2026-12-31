@@ -23,8 +23,9 @@ internal sealed partial class Scaricamento
 
         using var specchi = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var sorveglianza = SorvegliaSpecchiAsync(specchi.Token);
-        var dati = ArrayPool<byte>.Shared.Rent(_n.Opzioni.DimensioneBuffer);
-        var confronto = ArrayPool<byte>.Shared.Rent(_n.Opzioni.DimensioneBuffer);
+        var riserva = _n.PrendiBuffer();
+        var dati = riserva.Rent(_n.Opzioni.DimensioneBuffer);
+        var confronto = riserva.Rent(_n.Opzioni.DimensioneBuffer);
         Segmento? attuale = null;
         long posizione = 0;
         try
@@ -90,8 +91,8 @@ internal sealed partial class Scaricamento
             if (attuale is not null) Mappa.Libera(attuale);
             await specchi.CancelAsync().ConfigureAwait(false);
             await ((Task)sorveglianza).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-            ArrayPool<byte>.Shared.Return(dati);
-            ArrayPool<byte>.Shared.Return(confronto);
+            riserva.Return(dati);
+            riserva.Return(confronto);
         }
     }
 

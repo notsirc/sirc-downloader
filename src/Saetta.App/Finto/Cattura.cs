@@ -24,7 +24,7 @@ public static class Cattura
             await motore.SalvaImpostazioniAsync(motore.Impostazioni with { Tema = tema });
             var regia = new Regia(motore, new PonteFinto(), StatoInterfaccia.Carica(null), Application.Current.Dispatcher, () => { });
             await regia.AvviaAsync(ridotto: false, mostraIcona: false);
-            var p = regia.Finestra;
+            var p = regia.Finestra!;
             var elenco = (ListView)p.FindName("Elenco");
             string File(string nome) => Path.Combine(cartella, $"{nome}-{tema.ToLowerInvariant()}.png");
             VoceVista Voce(StatoDownload s) => regia.Elenco.Voci.First(v => v.Stato == s);

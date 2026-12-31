@@ -1,0 +1,43 @@
+SIRC DOWNLOADER: ESTENSIONE PER CHROME ED EDGE
+
+L'estensione passa i download del browser al programma Sirc Downloader.
+Il programma va installato prima: https://github.com/notsirc/sirc-downloader/releases
+
+Se hai usato l'installer, l'estensione è già sul PC, in
+%LOCALAPPDATA%\Programs\Sirc Downloader\estensioni\chrome
+Puoi scegliere quella cartella al passo 4 e saltare i passi 1 e 2.
+
+
+INSTALLARE
+
+1. Estrai tutto lo zip: clic destro sul file, "Estrai tutto".
+2. Metti la cartella "estensione" in un posto definitivo, per esempio in Documenti.
+   Il browser la legge da lì: se la sposti o la elimini, l'estensione smette di funzionare.
+3. Apri chrome://extensions (in Edge edge://extensions) e attiva "Modalità sviluppatore".
+4. Premi "Carica estensione non pacchettizzata" e scegli la cartella "estensione".
+
+
+COLLEGARE
+
+1. Apri Sirc Downloader.
+2. Nel browser premi l'icona del fulmine, poi "Collega". Se il fulmine non si vede,
+   cercalo nel menu a forma di pezzo di puzzle.
+3. Controlla che il codice di 6 cifre sia lo stesso nelle due finestre e accetta.
+
+Da quel momento i download sopra 1 MB passano al programma.
+Se il programma è chiuso, li scarica il browser come sempre.
+
+
+AGGIORNARE
+
+Sostituisci i file nella stessa cartella con quelli nuovi, poi premi la freccia circolare
+su Sirc Downloader nella pagina delle estensioni. Il collegamento resta.
+
+
+PERCHÉ NON È NEL CHROME WEB STORE
+
+Google chiede una quota di registrazione. L'estensione è gratuita e il suo codice è pubblico:
+https://github.com/notsirc/sirc-downloader
+
+All'avvio il browser può ricordarti che è attiva un'estensione in modalità sviluppatore:
+è normale per le estensioni installate così.

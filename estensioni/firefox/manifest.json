@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "__MSG_nomeApp__",
-  "version": "1.0.0",
+  "version": "1.2.1",
   "description": "Passa i download del browser al programma installato su questo PC.",
   "default_locale": "it",
   "browser_specific_settings": {

@@ -23,15 +23,21 @@ public static class Icona
         var v = new DrawingVisual();
         using (var dc = v.RenderOpen())
         {
-            dc.DrawRoundedRectangle(Pennello(fondo), null, new Rect(0, 0, lato, lato), 3.2 * u, 3.2 * u);
+            dc.DrawRoundedRectangle(Pennello(fondo), null, new Rect(0, 0, lato, lato), 4.4 * u, 4.4 * u);
             double alto = P(piccola ? 12 : 11.9), basso = P(piccola ? 14 : 13.6), sinistra = P(2), destra = P(14), punta = piccola ? 7.4 * u : 7.3 * u;
+            // Spigoli tondi solo dove ci sono abbastanza pixel: piu' in piccolo il disegno sembrerebbe sfocato.
+            var tondo = piccola ? 0 : (basso - alto) / 2;
+            dc.PushClip(new RectangleGeometry(new Rect(sinistra, alto, destra - sinistra, basso - alto), tondo, tondo));
             dc.DrawRectangle(Pennello(fatto), null, new Rect(sinistra, alto, punta - sinistra, basso - alto));
             dc.DrawRectangle(Pennello(manca), null, new Rect(punta, alto, destra - punta, basso - alto));
+            dc.Pop();
             var saetta = Geometry.Parse(piccola
                 ? "M 11.6,1.2 L 6.2,1.2 L 3.8,7.6 L 7,7.6 L 6.2,12.6 L 12.6,5.6 L 9.2,5.6 Z"
-                : "M 11.2,1.9 L 6.7,1.9 L 4.4,7.5 L 7.4,7.5 L 6.5,12.6 L 12.3,5.8 L 9.1,5.8 Z").Clone();
+                : "M 10.6,2.4 L 7.1,2.4 L 5.1,7.1 L 8,7.1 L 7.2,11.4 L 11.5,6.3 L 8.6,6.3 Z").Clone();
             saetta.Transform = new ScaleTransform(u, u);
-            dc.DrawGeometry(Pennello(fulmine), null, saetta);
+            // Il contorno dello stesso colore arrotonda le punte; il disegno grande e' piu' stretto apposta per fargli posto.
+            var contorno = piccola ? null : new Pen(Pennello(fulmine), u) { LineJoin = PenLineJoin.Round };
+            dc.DrawGeometry(Pennello(fulmine), contorno, saetta);
         }
         var immagine = new RenderTargetBitmap(lato, lato, 96, 96, PixelFormats.Pbgra32);
         immagine.Render(v);

@@ -36,6 +36,7 @@ public partial class FinestraImpostazioni : FinestraBase
         Avvisa.IsChecked = i.AvvisaAlTermine;
         AvvioWindows.IsChecked = _avvioPrima = Sistema.AvvioConWindows();
         (i.Tema switch { "Chiaro" => TemaChiaro, "Scuro" => TemaScuro, _ => TemaSistema }).IsChecked = true;
+        SchedaGrafica.IsChecked = i.UsaSchedaGrafica;
         Versione.Text = $"{Marchio.Nome} {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
     }
 
@@ -79,6 +80,7 @@ public partial class FinestraImpostazioni : FinestraBase
             SorvegliaAppunti = Sorveglia.IsChecked == true,
             ChiudiNellAreaDiNotifica = AreaNotifica.IsChecked == true,
             AvvisaAlTermine = Avvisa.IsChecked == true,
+            UsaSchedaGrafica = SchedaGrafica.IsChecked == true,
             Tema = TemaChiaro.IsChecked == true ? "Chiaro" : TemaScuro.IsChecked == true ? "Scuro" : "Sistema",
         };
         Salva.IsEnabled = false;

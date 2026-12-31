@@ -153,6 +153,8 @@ public sealed record Impostazioni
     public bool SorvegliaAppunti { get; init; }
     /// <summary>Usa i mirror che il server stesso elenca nelle intestazioni Link rel=duplicate (RFC 6249).</summary>
     public bool CercaSpecchi { get; init; } = true;
+    /// <summary>Le finestre le disegna la scheda grafica invece del processore: decine di MB in piu', utile solo con schermi molto grandi.</summary>
+    public bool UsaSchedaGrafica { get; init; }
     /// <summary>"Sistema", "Chiaro" o "Scuro".</summary>
     public string Tema { get; init; } = "Sistema";
 }

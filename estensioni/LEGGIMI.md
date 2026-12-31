@@ -13,13 +13,11 @@ L'ID è sempre `ikclihajppejhhdjpipmgijgkmlflfoh`, perché il manifest contiene 
 
 ## Installazione in Firefox
 
-Serve la versione 140 o successiva. Firefox installa in modo permanente solo estensioni firmate:
+Serve la versione 140 o successiva. L'estensione è nel [catalogo di Mozilla](https://addons.mozilla.org/firefox/addon/sirc-downloader/): installala da lì e collega l'app come sopra.
 
-1. Comprimi in uno zip il **contenuto** di `estensioni/firefox` (`manifest.json` deve stare in cima, non in una sottocartella).
-2. Caricalo su addons.mozilla.org scegliendo la distribuzione **unlisted** ("per conto proprio"): viene firmata ma non pubblicata nel catalogo.
-3. Scarica il file `.xpi` firmato, aprilo con Firefox e collega l'app come sopra.
+Per provare una modifica: `about:debugging#/runtime/this-firefox`, **Carica componente aggiuntivo temporaneo**, `estensioni/firefox/manifest.json`. Dura fino alla chiusura del browser.
 
-Per ogni nuova firma va aumentato `version` nel manifest. L'`id` non va cambiato.
+Firefox installa in modo permanente solo estensioni firmate. `prepara-pacchetto.ps1 -Versione <numero più alto>` crea in `pacchetti` lo zip da caricare su addons.mozilla.org. Chi distribuisce una propria versione deve usare un altro `id` nel manifest e può scegliere la distribuzione **On your own**, fuori dal catalogo; l'autore invece non deve mai cambiarlo.
 
 ## Permessi
 

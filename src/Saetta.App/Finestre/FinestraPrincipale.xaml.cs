@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using Saetta.Contratti;
 
 namespace Saetta.App;
@@ -13,7 +12,13 @@ public partial class FinestraPrincipale : FinestraBase
     private readonly ElencoVista _elenco;
     private bool _chiusuraVera;
 
-    public FinestraPrincipale(Regia regia)
+    /// <summary>Cio' che si ritrova riaprendo la finestra, oltre a posizione e filtro che stanno gia' altrove.</summary>
+    /// <param name="Larghezza">Larghezza dell'elenco a cui valgono le colonne.</param>
+    /// <param name="Dettagli">Altezza dei dettagli, se l'ha scelta l'utente.</param>
+    public sealed record Aspetto(IReadOnlyList<Guid> Scelte, IReadOnlyList<double> Colonne, double Larghezza, GridLength? Dettagli);
+    private Aspetto? _daRimettere;
+
+    public FinestraPrincipale(Regia regia, Aspetto? prima = null)
     {
         _regia = regia;
         _elenco = regia.Elenco;
@@ -22,7 +27,7 @@ public partial class FinestraPrincipale : FinestraBase
         Dettagli.Regia = regia;
         Elenco.ItemsSource = _elenco.Vista;
         _elenco.Aggiornato += SuAggiornato;
-        Closed += (_, _) => _elenco.Aggiornato -= SuAggiornato;
+        if (prima is not null) Rimetti(prima);
 
         InputBindings.Add(new KeyBinding(new Comando(() => _regia.ApriAggiungi()), Key.N, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new Comando(IncollaLink), Key.V, ModifierKeys.Control));
@@ -30,6 +35,19 @@ public partial class FinestraPrincipale : FinestraBase
         DragOver += SuTrascina;
         Drop += SuRilascio;
         SuAggiornato();
+    }
+
+    private void Rimetti(Aspetto prima)
+    {
+        _daRimettere = prima;
+        foreach (var filtro in Filtri.Children.OfType<RadioButton>())
+            if ((string)filtro.Tag == _elenco.Filtro.ToString()) filtro.IsChecked = true;
+        // La prima colonna si adatta alla finestra: la rimette SuLarghezza.
+        for (var i = 1; i < prima.Colonne.Count; i++) Colonne.Columns[i].Width = prima.Colonne[i];
+        if (prima.Dettagli is { } altezza) { RigaDettagli.Height = altezza; _altezzaScelta = true; }
+        var scelte = prima.Scelte.Select(_elenco.Trova).OfType<VoceVista>().Where(v => _elenco.Vista.Contains(v)).ToList();
+        foreach (var v in scelte) Elenco.SelectedItems.Add(v);
+        if (scelte.Count > 0) Loaded += (_, _) => Elenco.ScrollIntoView(scelte[0]);
     }
 
     private List<VoceVista> Scelte => Elenco.SelectedItems.Cast<VoceVista>().ToList();
@@ -128,6 +146,12 @@ public partial class FinestraPrincipale : FinestraBase
     private void SuLarghezza(object _, SizeChangedEventArgs e)
     {
         if (!e.WidthChanged) return;
+        if (_daRimettere is { Colonne: [var nome, ..], Larghezza: var larghezza } && Math.Abs(larghezza - Elenco.ActualWidth) < 1)
+        {
+            Colonne.Columns[0].Width = nome;
+            _daRimettere = null;
+            return;
+        }
         var altre = Colonne.Columns.Skip(1).Sum(c => c.Width);
         Colonne.Columns[0].Width = Math.Max(180, Elenco.ActualWidth - altre - 18);
     }
@@ -235,11 +259,6 @@ public partial class FinestraPrincipale : FinestraBase
     {
         base.OnSourceInitialized(e);
         _regia.StatoInterfaccia.Ripristina(this);
-        HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook((IntPtr hwnd, int messaggio, IntPtr w, IntPtr l, ref bool gestito) =>
-        {
-            if (messaggio == Appunti.MessaggioAppunti) _regia.SuAppuntiCambiati();
-            return IntPtr.Zero;
-        });
     }
 
     /// <summary>Chiude davvero, senza passare dall'area di notifica.</summary>
@@ -253,9 +272,17 @@ public partial class FinestraPrincipale : FinestraBase
     {
         base.OnClosing(e);
         _regia.StatoInterfaccia.Ricorda(this);
-        if (_chiusuraVera) return;
-        e.Cancel = true;
-        _regia.SuChiusuraFinestra();
+        if (!_chiusuraVera) e.Cancel = !_regia.SuChiusuraFinestra();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        var aspetto = new Aspetto(Scelte.Select(v => v.Id).ToList(), Colonne.Columns.Select(c => c.Width).ToList(), Elenco.ActualWidth, _altezzaScelta ? RigaDettagli.Height : null);
+        // Tutto cio' che vive piu' della finestra deve dimenticarla, altrimenti resterebbe in memoria.
+        _elenco.Aggiornato -= SuAggiornato;
+        Elenco.ItemsSource = null;
+        _regia.SuFinestraChiusa(aspetto);
+        base.OnClosed(e);
     }
 
     private sealed class Comando(Action azione) : ICommand

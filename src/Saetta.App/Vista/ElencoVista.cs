@@ -11,21 +11,25 @@ public enum Filtro { Tutti, InCorso, Completati, DaSistemare }
 
 /// <summary>
 /// Specchio dell'elenco del motore sul thread dell'interfaccia. Gli eventi (fino a 4 al secondo per download, da thread qualsiasi)
-/// segnano solo quali voci sono cambiate; un passaggio ogni 150 ms al massimo legge la fotografia piu' recente di ognuna.
+/// segnano solo quali voci sono cambiate; un passaggio ogni 150 ms al massimo (uno al secondo senza finestra) legge la fotografia piu' recente di ognuna.
 /// </summary>
 public sealed class ElencoVista : IDisposable
 {
-    private const int Ritmo = 150;
+    private const int Ritmo = 150, RitmoCalmo = 1000;
     private readonly IMotore _motore;
     private readonly Dispatcher _dispatcher;
     private readonly ConcurrentDictionary<Guid, byte> _cambiati = new();
     private readonly Dictionary<Guid, VoceVista> _perId = [];
     private int _programmato;
     private bool _caricato;
+    private volatile bool _inVista;
 
     public ObservableCollection<VoceVista> Voci { get; } = [];
     public ListCollectionView Vista { get; }
     public Filtro Filtro { get; private set; } = Filtro.Tutti;
+
+    /// <summary>false = nessuno guarda l'elenco: basta un passaggio al secondo, per l'icona vicino all'orologio e le notifiche.</summary>
+    public bool InVista { get => _inVista; set => _inVista = value; }
 
     /// <summary>Dopo ogni passaggio: totali e dettagli vanno ridisegnati una volta sola.</summary>
     public event Action? Aggiornato;
@@ -77,7 +81,7 @@ public sealed class ElencoVista : IDisposable
     {
         _cambiati[id] = 0;
         if (Interlocked.Exchange(ref _programmato, 1) == 0)
-            _ = Task.Delay(Ritmo).ContinueWith(_ => _dispatcher.BeginInvoke(DispatcherPriority.Background, Passaggio), TaskScheduler.Default);
+            _ = Task.Delay(_inVista ? Ritmo : RitmoCalmo).ContinueWith(_ => _dispatcher.BeginInvoke(DispatcherPriority.Background, Passaggio), TaskScheduler.Default);
     }
 
     /// <summary>

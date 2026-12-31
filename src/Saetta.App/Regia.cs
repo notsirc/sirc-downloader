@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Saetta.Contratti;
 
@@ -14,6 +15,7 @@ public sealed class Regia
     private readonly Dispatcher _dispatcher;
     private readonly AreaNotifica _area;
     private readonly Action _primaDiUscire;
+    private readonly Riposo _riposo;
     private readonly Dictionary<Guid, FinestraRinnovo> _rinnovi = [];
     /// <summary>
     /// Accettati dal ponte e non ancora visti dall'interfaccia. Dal momento in cui il browser riceve "true" il download e' nostro:
@@ -27,7 +29,8 @@ public sealed class Regia
     private FinestraImpostazioni? _impostazioni;
     private FinestraInformazioni? _informazioni;
     private string? _copiatoDaNoi, _ultimoProposto;
-    private bool _sorveglia;
+    private OrecchioAppunti? _orecchio;
+    private FinestraPrincipale.Aspetto? _aspetto;
     private volatile bool _inUscita;
 
     public IMotore Motore { get; }
@@ -37,7 +40,8 @@ public sealed class Regia
     public Impostazioni Impostazioni => Motore.Impostazioni;
     /// <summary>Spiegazione da mostrare se i browser non possono collegarsi; null se va tutto bene.</summary>
     public string? ProblemaPonte { get; private set; }
-    public FinestraPrincipale Finestra { get; }
+    /// <summary>null quando il programma sta solo vicino all'orologio: chiudendola si distrugge, per non occupare memoria.</summary>
+    public FinestraPrincipale? Finestra { get; private set; }
     /// <summary>null finche' il programma non e' pubblicato.</summary>
     public Aggiornamenti? Aggiornamenti { get; internal set; } =
         Marchio.Repository is { } repository && Marchio.ChiavePubblica is { } chiave ? new(repository, chiave) : null;
@@ -51,9 +55,10 @@ public sealed class Regia
         _dispatcher = dispatcher;
         _primaDiUscire = primaDiUscire;
         Elenco = new ElencoVista(motore, dispatcher);
+        _riposo = new Riposo(dispatcher, () => Elenco.Voci.Any(v => v.InMoto));
+        FinestraBase.UnaChiusa += _riposo.Ricomincia;
         Elenco.CambioStato += SuCambioStato;
         Elenco.Aggiornato += SuAggiornato;
-        Finestra = new FinestraPrincipale(this);
         _area = new AreaNotifica(MostraFinestra, () => ApriAggiungi(Appunti.Link()), PausaTutti, RiprendiTutti, () => _ = EsciAsync());
     }
 
@@ -62,12 +67,12 @@ public sealed class Regia
     {
         // Il ponte si accende per ultimo: un download dal browser deve trovare il motore gia' pronto.
         await Motore.CaricaAsync();
+        ApplicaDisegno();
         Tema.Applica(Impostazioni.Tema);
         Elenco.Carica();
-        new WindowInteropHelper(Finestra).EnsureHandle(); // Serve anche se si parte nell'area di notifica.
         AggiornaSorveglianza();
         if (mostraIcona) _area.Mostra();
-        if (!ridotto) Finestra.Show();
+        if (!ridotto) CreaFinestra().Show();
 
         Ponte.ChiediCollegamento = (nome, codice, ct) =>
             _inUscita ? Task.FromResult(false) : _dispatcher.InvokeAsync(() => FinestraCollegamento.ChiediAsync(nome, codice, ct)).Task.Unwrap();
@@ -105,7 +110,24 @@ public sealed class Regia
 
     // ---- Finestre ----
 
-    public void MostraFinestra() => Finestra.MostraDavanti();
+    public void MostraFinestra()
+    {
+        var nuova = Finestra is null;
+        if (nuova && _inUscita) return;
+        CreaFinestra().MostraDavanti();
+        if (!nuova) return;
+        // Quelle rimaste aperte da sole tornano legate alla principale, altrimenti le finirebbero dietro.
+        foreach (var w in Application.Current.Windows.OfType<Window>().Where(w => w is FinestraAggiungi or FinestraImporta or FinestraRinnovo or FinestraInformazioni && w != _conferma && w.IsVisible && w.Owner is null).ToList())
+            w.Owner = Finestra;
+    }
+
+    private FinestraPrincipale CreaFinestra()
+    {
+        if (Finestra is not null) return Finestra;
+        Elenco.Passaggio();
+        Elenco.InVista = true;
+        return Finestra = new FinestraPrincipale(this, _aspetto);
+    }
 
     public void SecondoAvvio(Argomenti argomenti)
     {
@@ -119,12 +141,16 @@ public sealed class Regia
     {
         // L'evento del motore puo' non essere ancora arrivato all'elenco.
         Elenco.Passaggio();
-        Finestra.SelezionaVoce(id);
+        if (Finestra is not null) { Finestra.SelezionaVoce(id); return; }
+        // La trovera' scelta chi riapre la finestra.
+        if (Elenco.Trova(id) is not { } voce) return;
+        if (!Elenco.Vista.Contains(voce)) Elenco.Filtra(Filtro.Tutti);
+        _aspetto = (_aspetto ?? new([], [], 0, null)) with { Scelte = [id] };
     }
 
     private void Proprietario(Window finestra)
     {
-        if (Finestra.IsVisible) finestra.Owner = Finestra;
+        if (Finestra is { IsVisible: true }) finestra.Owner = Finestra;
         else finestra.WindowStartupLocation = WindowStartupLocation.CenterScreen;
     }
 
@@ -285,11 +311,15 @@ public sealed class Regia
     public async Task SalvaImpostazioniAsync(Impostazioni nuove)
     {
         await Motore.SalvaImpostazioniAsync(nuove);
+        ApplicaDisegno();
         Tema.Applica(nuove.Tema);
         AggiornaSorveglianza();
         SuAggiornato();
-        Finestra.Riepiloga();
+        Finestra?.Riepiloga();
     }
+
+    /// <summary>Spenta, la memoria della scheda grafica torna libera solo al prossimo avvio: Windows non la restituisce prima.</summary>
+    private void ApplicaDisegno() => RenderOptions.ProcessRenderMode = Impostazioni.UsaSchedaGrafica ? RenderMode.Default : RenderMode.SoftwareOnly;
 
     // ---- Download dal browser ----
 
@@ -361,16 +391,14 @@ public sealed class Regia
 
     private void AggiornaSorveglianza()
     {
-        var hwnd = new WindowInteropHelper(Finestra).Handle;
-        if (hwnd == IntPtr.Zero || _sorveglia == Impostazioni.SorvegliaAppunti) return;
-        _sorveglia = Impostazioni.SorvegliaAppunti;
-        if (_sorveglia) Appunti.AddClipboardFormatListener(hwnd);
-        else Appunti.RemoveClipboardFormatListener(hwnd);
+        if (_orecchio is not null == Impostazioni.SorvegliaAppunti) return;
+        _orecchio?.Dispose();
+        _orecchio = Impostazioni.SorvegliaAppunti ? new OrecchioAppunti(() => _dispatcher.BeginInvoke(SuAppuntiCambiati)) : null;
     }
 
-    public void SuAppuntiCambiati()
+    private void SuAppuntiCambiati()
     {
-        if (!_sorveglia || _inUscita) return;
+        if (_orecchio is null || _inUscita) return;
         var link = Appunti.Link().Where(Collegamenti.SembraUnFile).ToList();
         var insieme = string.Join("\r\n", link);
         // Alcuni programmi scrivono piu' volte lo stesso testo negli appunti.
@@ -389,6 +417,7 @@ public sealed class Regia
 
     private void SuAggiornato()
     {
+        _riposo.Ricomincia();
         var attivi = Elenco.Quanti(StatoDownload.InCorso);
         _area.Riepilogo(attivi == 0 ? "Nessun download attivo" : $"{Formato.Velocita(Elenco.VelocitaTotale)}, {attivi} in corso");
         if (_finiti.Count == 0) return;
@@ -400,16 +429,35 @@ public sealed class Regia
         var finiti = nuovi.Where(v => v.Finito).ToList();
         if (finiti.Count == 1) _area.Notifica("Download completato", finiti[0].Nome, () => ApriCartella(finiti[0]));
         else if (finiti.Count > 1) _area.Notifica($"{finiti.Count} download completati", string.Join(", ", finiti.Select(v => v.Nome)), MostraFinestra);
-        else if (!Finestra.IsActive && nuovi.FirstOrDefault(v => v.DaSistemare) is { } fermo)
-            _area.Notifica(fermo.StatoTesto, $"«{fermo.Nome}» ha bisogno di te. I byte già scaricati sono al sicuro.", () => { MostraFinestra(); Finestra.SelezionaVoce(fermo.Id); });
+        else if (Finestra is not { IsActive: true } && nuovi.FirstOrDefault(v => v.DaSistemare) is { } fermo)
+            _area.Notifica(fermo.StatoTesto, $"«{fermo.Nome}» ha bisogno di te. I byte già scaricati sono al sicuro.", () => { MostraFinestra(); Seleziona(fermo.Id); });
     }
 
     // ---- Chiusura ----
 
-    public void SuChiusuraFinestra()
+    /// <summary>L'utente chiude la finestra principale. true = si puo' distruggere.</summary>
+    public bool SuChiusuraFinestra()
     {
-        if (!Impostazioni.ChiudiNellAreaDiNotifica) { _ = EsciAsync(); return; }
-        Finestra.Hide();
+        if (_inUscita) return true; // Windows si sta spegnendo.
+        if (!Impostazioni.ChiudiNellAreaDiNotifica) { _ = EsciAsync(); return false; }
+        // Con una domanda ancora aperta non si puo' distruggere la sua proprietaria: si nasconde soltanto.
+        var distruggi = !ComponentDispatcher.IsThreadModal;
+        if (!distruggi) Finestra!.Hide();
+        // WPF chiude insieme alla principale anche le finestre legate a lei: un rinnovo in attesa o un'importazione devono continuare.
+        else foreach (var w in Finestra!.OwnedWindows.Cast<Window>().ToList()) w.Owner = null;
+        AvvisaChiusura();
+        return distruggi;
+    }
+
+    public void SuFinestraChiusa(FinestraPrincipale.Aspetto aspetto)
+    {
+        _aspetto = aspetto;
+        Finestra = null;
+        Elenco.InVista = false;
+    }
+
+    private void AvvisaChiusura()
+    {
         if (StatoInterfaccia.AvvisoChiusuraMostrato) return;
         StatoInterfaccia.AvvisoChiusuraMostrato = true;
         StatoInterfaccia.Salva();
@@ -420,10 +468,12 @@ public sealed class Regia
     {
         if (_inUscita) return;
         lock (_arrivati) _inUscita = true;
+        FinestraBase.UnaChiusa -= _riposo.Ricomincia;
+        _riposo.Dispose();
         _primaDiUscire();
         var sospesi = Sospesi();
         foreach (var finestra in Application.Current.Windows.OfType<Window>().Where(w => w != Finestra).ToList()) finestra.Close();
-        Finestra.Hide();
+        Finestra?.Hide();
 
         var chiusura = ChiudiServiziAsync(sospesi);
         if (await Task.WhenAny(chiusura, Task.Delay(1500)) != chiusura)
@@ -432,8 +482,9 @@ public sealed class Regia
 
         Elenco.Dispose();
         _area.Dispose();
+        _orecchio?.Dispose();
         Tema.Ferma();
-        Finestra.ChiudiDavvero();
+        Finestra?.ChiudiDavvero();
 #if FINTO
         if (Prove.InProva) return; // Le prove continuano dopo l'uscita.
 #endif

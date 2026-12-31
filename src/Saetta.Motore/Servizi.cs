@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Threading.Channels;
 using Saetta.Contratti;
 
@@ -17,6 +18,21 @@ internal sealed class Nucleo
     public required Action<Scaricamento, string> RiservaNome { get; init; }
     public required Action<VoceDownload> Pubblica { get; init; }
     public required CancellationToken Chiusura { get; init; }
+
+    private readonly WeakReference<ArrayPool<byte>> _buffer = new(null!);
+
+    /// <summary>
+    /// Buffer di rete in comune tra i download al lavoro. Chi li usa tiene il riferimento per tutto il trasferimento: finito l'ultimo,
+    /// nessuno li trattiene e la memoria torna libera. ArrayPool.Shared invece li terrebbe per minuti: con 128 connessioni sono 32 MB.
+    /// </summary>
+    public ArrayPool<byte> PrendiBuffer()
+    {
+        lock (_buffer)
+        {
+            if (!_buffer.TryGetTarget(out var buffer)) _buffer.SetTarget(buffer = ArrayPool<byte>.Create(Opzioni.DimensioneBuffer, 1024));
+            return buffer;
+        }
+    }
 }
 
 /// <summary>Un sito da cui arriva il file. La principale e' una fonte come le altre, con in piu' cookie e rinnovo.</summary>

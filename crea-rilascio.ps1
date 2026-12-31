@@ -110,6 +110,20 @@ $firma = $chiave.SignData($dati, [Security.Cryptography.HashAlgorithmName]::SHA2
 if (-not $chiave.VerifyData($dati, $firma, [Security.Cryptography.HashAlgorithmName]::SHA256)) { throw 'La firma non torna.' }
 [IO.File]::WriteAllText("$installer.firma", [Convert]::ToBase64String($firma))
 
+# ---- Estensione per Chrome ed Edge ----
+# Non e' nello store: si allega come zip, con le istruzioni accanto alla cartella da caricare.
+$pacco = Join-Path ([IO.Path]::GetTempPath()) "estensione-$([guid]::NewGuid().ToString('N'))"
+try {
+    $null = New-Item -ItemType Directory $pacco
+    Copy-Item (Join-Path $radice 'estensioni\chrome') (Join-Path $pacco 'estensione') -Recurse
+    Copy-Item (Join-Path $radice 'estensioni\INSTALLA-CHROME.txt') (Join-Path $pacco 'LEGGIMI - come installare.txt')
+    Copy-Item (Join-Path $radice 'LICENSE'), (Join-Path $radice 'NOTICE.md') $pacco
+    $zip = Join-Path $Uscita "Estensione-Chrome-Edge-$Versione.zip"
+    if (Test-Path $zip) { Remove-Item $zip }
+    [IO.Compression.ZipFile]::CreateFromDirectory($pacco, $zip)
+}
+finally { if (Test-Path $pacco) { Remove-Item $pacco -Recurse -Force } }
+
 "Rilascio pronto, .NET ${net}: $Uscita"
 "Da allegare al rilascio con etichetta v${Versione}:"
 Get-ChildItem $Uscita -File | ForEach-Object { '  {0}  ({1:N1} MB)' -f $_.Name, ($_.Length / 1MB) }

@@ -33,6 +33,7 @@ internal sealed class TrasferimentoParallelo(Scaricamento s, Nucleo n)
     private readonly record struct Evento(Pezzo? Pezzo, Esito? Esito, Fonte? Fonte = null, Risoluzione? Risoluzione = null, bool Rinnovo = false);
 
     private readonly OpzioniMotore _o = n.Opzioni;
+    private readonly ArrayPool<byte> _buffer = n.PrendiBuffer();
     private readonly Channel<Evento> _eventi = Channel.CreateUnbounded<Evento>(new() { SingleReader = true });
     private readonly List<Pezzo> _pezzi = [];
     private readonly List<Task> _verifiche = [];
@@ -403,7 +404,7 @@ internal sealed class TrasferimentoParallelo(Scaricamento s, Nucleo n)
 
     private async Task<Esito> RiceviAsync(Pezzo p, RispostaHttp r, CancellationToken ct)
     {
-        var buffer = ArrayPool<byte>.Shared.Rent(_o.DimensioneBuffer);
+        var buffer = _buffer.Rent(_o.DimensioneBuffer);
         try
         {
             using var lettura = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -435,6 +436,6 @@ internal sealed class TrasferimentoParallelo(Scaricamento s, Nucleo n)
                 Volatile.Write(ref p.UltimoDato, Ora);
             }
         }
-        finally { ArrayPool<byte>.Shared.Return(buffer); }
+        finally { _buffer.Return(buffer); }
     }
 }

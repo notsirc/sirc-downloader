@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <!-- Nome mostrato all'utente: si cambia solo in nome-app.txt, poi si rilancia compila.ps1. -->
     <NomeApp>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\nome-app.txt').Trim())</NomeApp>
     <!-- "utente/repository" su GitHub: da qui vengono autore, pagina del progetto e aggiornamenti. -->

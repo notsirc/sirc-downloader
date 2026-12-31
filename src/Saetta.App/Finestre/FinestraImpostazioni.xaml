@@ -100,6 +100,12 @@
             <RadioButton x:Name="TemaChiaro" GroupName="Tema" Content="C_hiaro" Margin="0,0,26,0" />
             <RadioButton x:Name="TemaScuro" GroupName="Tema" Content="Sc_uro" />
           </StackPanel>
+          <CheckBox x:Name="SchedaGrafica" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="Disegna le finestre con la scheda grafica" />
+              <TextBlock Style="{StaticResource Nota}" Margin="0,3,0,0" Text="Di solito non serve e occupa decine di MB in più. Può aiutare con schermi molto grandi o processori lenti. Se la spegni, la memoria si libera al prossimo avvio." />
+            </StackPanel>
+          </CheckBox>
           <TextBlock x:Name="Versione" Style="{StaticResource Nota}" Margin="0,26,0,0" />
         </StackPanel>
       </TabItem>

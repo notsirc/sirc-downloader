@@ -12,6 +12,8 @@ In entrambi i casi elenco dei download e impostazioni stanno nella cartella `dat
 
 Chiudendo la finestra il programma resta nell'area di notifica, vicino all'orologio. Per uscire del tutto: clic destro sull'icona, **Esci**.
 
+Per occupare poca memoria le finestre non usano la scheda grafica. Se su uno schermo molto grande le vedi lente, accendi **Disegna le finestre con la scheda grafica** in **Impostazioni**, scheda **Programma**.
+
 ## Aggiornare
 
 Premi **?** in alto a destra (o F1): vedi la versione installata, l'ultima disponibile e le novità. **Aggiorna adesso** scarica la versione nuova, ne controlla la firma, la installa e riapre il programma. I download in corso ripartono da dove erano. Se la versione nuova non si avvia, torna quella di prima.
@@ -21,7 +23,7 @@ Dopo un aggiornamento, se le novità parlano dell'estensione, ricaricala: in Chr
 ## Collegare Chrome o Edge
 
 1. Apri `chrome://extensions` (in Edge `edge://extensions`) e attiva **Modalità sviluppatore**.
-2. Premi **Carica estensione non pacchettizzata** e scegli la cartella `estensioni\chrome`, che sta nella cartella del programma o del progetto. Con l'installer è `%LOCALAPPDATA%\Programs\Sirc Downloader\estensioni\chrome`: incolla questo indirizzo nella finestra di scelta. Poi non spostarla.
+2. Premi **Carica estensione non pacchettizzata** e scegli la cartella `estensioni\chrome`, che sta nella cartella del programma o del progetto. Con l'installer è `%LOCALAPPDATA%\Programs\Sirc Downloader\estensioni\chrome`: incolla questo indirizzo nella finestra di scelta. Poi non spostarla. In alternativa c'è `Estensione-Chrome-Edge-….zip` nella pagina [Releases](https://github.com/notsirc/sirc-downloader/releases), con le istruzioni dentro.
 3. Con il programma aperto, premi l'icona del fulmine e **Collega**.
 4. Controlla che il codice di 6 cifre sia lo stesso nelle due finestre e accetta.
 
@@ -31,20 +33,10 @@ Da quel momento i download sopra 1 MB passano al programma. Se il programma è c
 
 Serve la versione 140 o successiva.
 
-**Per provarla subito** (dura fino alla chiusura del browser):
+1. Apri la [pagina dell'estensione](https://addons.mozilla.org/firefox/addon/sirc-downloader/) nel catalogo di Mozilla e premi **Aggiungi a Firefox**.
+2. Collega come in Chrome, dal punto 3.
 
-1. Apri `about:debugging#/runtime/this-firefox`.
-2. Premi **Carica componente aggiuntivo temporaneo** e scegli `estensioni\firefox\manifest.json`.
-3. Collega come in Chrome, dal punto 3.
-
-**Per installarla in modo permanente** bisogna farla firmare da Mozilla. È gratis e l'estensione non viene pubblicata nel catalogo:
-
-1. In PowerShell 7 (`pwsh`), dalla cartella del progetto, esegui `.\prepara-pacchetto.ps1`. In Windows PowerShell gli script sono disattivati. Crea uno zip in `pacchetti`.
-2. Accedi ad addons.mozilla.org con un tuo account, apri il **Developer Hub** e scegli **Submit a New Add-on**.
-3. Scegli **On your own**, cioè distribuzione per conto proprio, e carica lo zip.
-4. Quando è pronto scarica il file `.xpi` e aprilo con Firefox.
-
-Mozilla riceve il codice dell'estensione e l'email dell'account. Il file firmato non scade, quindi conservalo. Va firmato di nuovo solo se cambi l'estensione o il nome dell'app, con un numero più alto: `.\prepara-pacchetto.ps1 -Versione 1.1.1`.
+Gli aggiornamenti dell'estensione arrivano da soli.
 
 ## Ripresa dei download
 
@@ -65,7 +57,7 @@ Quelle predefinite sono 16, il massimo è 256. Aumentarle serve solo se il sito 
 
 1. Scrivi il nome nuovo in `nome-app.txt`.
 2. Esci dal programma ed esegui `.\compila.ps1` in PowerShell 7.
-3. Ricarica l'estensione in Chrome o Edge. Quella di Firefox va firmata di nuovo.
+3. Ricarica l'estensione in Chrome o Edge. Per Firefox serve una copia firmata con il tuo account: vedi [estensioni/LEGGIMI.md](estensioni/LEGGIMI.md).
 
 Download, impostazioni e collegamenti restano.
 
@@ -74,8 +66,9 @@ Download, impostazioni e collegamenti restano.
 Solo per l'autore del progetto.
 
 1. Aumenta `<Version>` in `src\Directory.Build.props`.
-2. In PowerShell 7 esegui `.\crea-rilascio.ps1`. Crea installer e firma in `rilascio\<versione>`, e non pubblica nulla.
-3. Su GitHub crea un rilascio con etichetta `v1.2.0` (il numero della versione), scrivi le novità e allega **tutti e due** i file.
+2. In PowerShell 7 esegui `.\crea-rilascio.ps1`. Crea installer, firma e zip dell'estensione per Chrome in `rilascio\<versione>`, e non pubblica nulla.
+3. Su GitHub crea un rilascio con etichetta `v1.2.0` (il numero della versione), scrivi le novità e allega **tutti e tre** i file.
+4. Se è cambiata l'estensione di Firefox, crea lo zip con `.\prepara-pacchetto.ps1 -Versione <numero più alto>` e caricalo nella sua pagina su addons.mozilla.org.
 
 La prima volta lo script crea la chiave di firma in `chiavi`. Fanne subito una copia su una chiavetta con `.\crea-rilascio.ps1 -CopiaChiave F:\chiave-sirc`: chiede una password e la protegge. **Non pubblicarla e non perderla:** senza, chi ha già il programma non può più aggiornarlo con il pulsante.
 

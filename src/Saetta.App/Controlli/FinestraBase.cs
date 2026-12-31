@@ -13,6 +13,9 @@ public class FinestraBase : Window
 {
     private static BitmapFrame? _icona;
 
+    /// <summary>Una finestra qualsiasi si e' chiusa: forse e' il momento di restituire la memoria.</summary>
+    public static event Action? UnaChiusa;
+
     public FinestraBase()
     {
         SetResourceReference(StyleProperty, "StileFinestra");
@@ -31,7 +34,7 @@ public class FinestraBase : Window
             if (SizeToContent != SizeToContent.Manual) MaxHeight = AltezzaDisponibile();
         };
         Tema.Cambiato += SuTema;
-        Closed += (_, _) => Tema.Cambiato -= SuTema;
+        Closed += (_, _) => { Tema.Cambiato -= SuTema; UnaChiusa?.Invoke(); };
     }
 
     private void SuTema() => Tema.ColoraBarra(this);

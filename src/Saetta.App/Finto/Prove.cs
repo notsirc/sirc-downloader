@@ -1,6 +1,8 @@
 #if FINTO
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -108,6 +110,8 @@ public static class Prove
         ProveContrasto();
         await ProveIstanza();
         await ProveFlussi();
+        await ProveFinestra();
+        await ProveRiposo();
         await ProveAggiornamenti();
         await ProveFluidita();
     }
@@ -220,7 +224,7 @@ public static class Prove
         var uscita = false;
         var regia = new Regia(motore, ponte, StatoInterfaccia.Carica(null), Application.Current.Dispatcher, () => uscita = true);
         await regia.AvviaAsync(ridotto: false, mostraIcona: false);
-        var finestra = regia.Finestra;
+        var finestra = regia.Finestra!;
         var elenco = (ListView)finestra.FindName("Elenco");
         await Respira(300);
         VoceVista Voce(StatoDownload s) => regia.Elenco.Voci.First(v => v.Stato == s);
@@ -426,9 +430,14 @@ public static class Prove
         In<ComboBox>(impostazioni, "Contemporanei").Text = "5";
         In<CheckBox>(impostazioni, "CercaSpecchi").IsChecked = false;
         In<RadioButton>(impostazioni, "TemaScuro").IsChecked = true;
+        var disegnoPrima = RenderOptions.ProcessRenderMode;
+        In<CheckBox>(impostazioni, "SchedaGrafica").IsChecked = true;
         Premi(In<Button>(impostazioni, "Salva"));
         await Finche(() => motore.Impostazioni.Tema == "Scuro");
         Verifica("impostazioni salvate", motore.Impostazioni is { DownloadContemporanei: 5, CercaSpecchi: false, Tema: "Scuro", CartellaPredefinita: "" } && Tema.Scuro);
+        Verifica("scheda grafica: spenta all'inizio, accesa subito se richiesta", disegnoPrima == System.Windows.Interop.RenderMode.SoftwareOnly && motore.Impostazioni.UsaSchedaGrafica && RenderOptions.ProcessRenderMode == System.Windows.Interop.RenderMode.Default);
+        await regia.SalvaImpostazioniAsync(motore.Impostazioni with { UsaSchedaGrafica = false });
+        Verifica("scheda grafica: si spegne", RenderOptions.ProcessRenderMode == System.Windows.Interop.RenderMode.SoftwareOnly);
         Verifica("avvio con Windows non toccato", !Sistema.AvvioConWindows());
 
         // Nome in codice mai mostrato
@@ -439,7 +448,7 @@ public static class Prove
         await motore.SalvaImpostazioniAsync(motore.Impostazioni with { ChiediConfermaDalBrowser = true });
         finestra.Close();
         await Respira();
-        Verifica("chiudere nasconde e lo dice la prima volta", !finestra.IsVisible && !uscita && Note.Any(n => n.StartsWith("Avviso: ") && n.Contains("ancora attivo")));
+        Verifica("chiudere distrugge la finestra e lo dice la prima volta", regia.Finestra is null && !finestra.IsVisible && !uscita && Note.Any(n => n.StartsWith("Avviso: ") && n.Contains("ancora attivo")));
         RichiestaDownload Sospeso(string nome) => dalBrowser.Richiesta with { Url = "https://cdn.example/" + nome, NomeFile = nome };
         await ponte.RiceviDownload!(new("Chrome", Sospeso("aperto.bin")));
         await ponte.RiceviDownload!(new("Chrome", Sospeso("in-coda.bin")));
@@ -455,6 +464,129 @@ public static class Prove
         finestra.ChiudiDavvero();
         regia.Elenco.Dispose();
         RispondiAlDialogo = null;
+    }
+
+    // Fuori dal metodo async: le sue variabili terrebbero viva la finestra che si vuole veder sparire.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference UsaEChiudi(Regia regia)
+    {
+        var f = regia.Finestra!;
+        var elenco = (ListView)f.FindName("Elenco");
+        elenco.SelectedItem = elenco.Items[0];
+        Tema.Applica(Tema.Scuro ? "Chiaro" : "Scuro");
+        f.Close();
+        return new WeakReference(f);
+    }
+
+    private static async Task ProveFinestra()
+    {
+        var motore = new MotoreFinto();
+        var regia = new Regia(motore, new PonteFinto(), StatoInterfaccia.Carica(null), Application.Current.Dispatcher, () => { });
+        await regia.AvviaAsync(ridotto: true, mostraIcona: false);
+        Verifica("avvio ridotto: nessuna finestra creata", regia.Finestra is null);
+        T In<T>(string nome) where T : class => regia.Finestra!.FindName(nome) as T ?? throw new InvalidOperationException("Manca " + nome);
+
+        var scelto = regia.Elenco.Voci.First(v => v.Finito);
+        regia.Seleziona(scelto.Id);
+        regia.MostraFinestra();
+        await Respira(200);
+        Verifica("scelto a finestra chiusa: si trova gia' selezionato", ReferenceEquals(In<ListView>("Elenco").SelectedItem, scelto));
+
+        In<RadioButton>("FiltroCompletati").IsChecked = true;
+        var due = regia.Elenco.Vista.Cast<VoceVista>().Take(2).ToList();
+        In<ListView>("Elenco").SelectedItems.Clear();
+        foreach (var v in due) In<ListView>("Elenco").SelectedItems.Add(v);
+        var colonne = (GridView)In<ListView>("Elenco").View;
+        colonne.Columns[0].Width = 287;
+        colonne.Columns[2].Width = 133;
+        regia.Finestra!.Close();
+        await Respira();
+        Verifica("chiusa: la finestra non esiste piu'", regia.Finestra is null && !Application.Current.Windows.OfType<FinestraPrincipale>().Any());
+        var orologio = Stopwatch.StartNew();
+        regia.MostraFinestra();
+        await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+        var durata = orologio.ElapsedMilliseconds;
+        Verifica("riaprire richiede meno di mezzo secondo", durata < 500, $"{durata} ms");
+        colonne = (GridView)In<ListView>("Elenco").View;
+        Verifica("riaperta: filtro ritrovato", In<RadioButton>("FiltroCompletati").IsChecked == true && regia.Elenco.Filtro == Filtro.Completati && In<ListView>("Elenco").Items.Count == regia.Elenco.Quanti(Filtro.Completati));
+        Verifica("riaperta: selezione ritrovata", In<ListView>("Elenco").SelectedItems.Cast<VoceVista>().ToHashSet().SetEquals(due));
+        Verifica("riaperta: colonne ritrovate", colonne.Columns[0].Width == 287 && colonne.Columns[2].Width == 133, $"{colonne.Columns[0].Width:0} e {colonne.Columns[2].Width:0}");
+
+        // Un rinnovo in attesa del browser e un'importazione non devono morire con la finestra principale.
+        In<RadioButton>("FiltroTutti").IsChecked = true;
+        var scaduto = regia.Elenco.Voci.First(v => v.Stato == StatoDownload.LinkScaduto);
+        regia.ApriRinnovo(scaduto);
+        var rinnovo = Aperta<FinestraRinnovo>()!;
+        await Respira();
+        Verifica("rinnovo legato alla finestra", ReferenceEquals(rinnovo.Owner, regia.Finestra));
+        Premi((Button)rinnovo.FindName("ApriPagina"));
+        regia.Finestra!.Close();
+        await Respira();
+        Verifica("chiusa la principale, il rinnovo aspetta ancora", regia.Finestra is null && rinnovo is { IsVisible: true, InAttesa: true, Owner: null });
+        regia.MostraFinestra();
+        await Respira();
+        Verifica("riaperta: il rinnovo torna davanti alla sua finestra", ReferenceEquals(rinnovo.Owner, regia.Finestra));
+        rinnovo.Close();
+
+        // Stato cambiato a finestra chiusa: chi riapre vede la situazione attuale.
+        regia.Finestra!.Close();
+        var fermo = regia.Elenco.Voci.First(v => v.Stato == StatoDownload.InPausa);
+        await motore.AvviaAsync(fermo.Id);
+        regia.MostraFinestra();
+        Verifica("riaperta: stati aggiornati", fermo.Stato != StatoDownload.InPausa);
+
+        var chiuse = new List<WeakReference>();
+        for (var i = 0; i < 10; i++)
+        {
+            regia.MostraFinestra();
+            await Respira(120);
+            chiuse.Add(UsaEChiudi(regia));
+            await Respira();
+        }
+        int Vive() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); return chiuse.Count(w => w.IsAlive); }
+        await Finche(() => Vive() == 0, 6000);
+        Uguale("10 aperture e chiusure: nessuna finestra resta in memoria", 0, Vive());
+
+        var avvisato = 0;
+        using (var orecchio = new OrecchioAppunti(() => avvisato++))
+        {
+            PostMessage(orecchio.Handle, Appunti.MessaggioAppunti, IntPtr.Zero, IntPtr.Zero);
+            await Finche(() => avvisato > 0);
+        }
+        Verifica("appunti sorvegliati senza la finestra", avvisato > 0);
+        regia.Elenco.Dispose();
+        await motore.DisposeAsync();
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessage(IntPtr finestra, int messaggio, IntPtr w, IntPtr l);
+
+    private static async Task ProveRiposo()
+    {
+        var alLavoro = true;
+        using var riposo = new Riposo(Application.Current.Dispatcher, () => alLavoro, TimeSpan.FromMilliseconds(150));
+        riposo.Ricomincia();
+        await Respira(500);
+        Uguale("memoria: mai toccata durante un download", 0, riposo.Volte);
+        alLavoro = false;
+        var finestra = new FinestraLimite("prova", 0);
+        finestra.Show();
+        riposo.Ricomincia();
+        await Respira(500);
+        Uguale("memoria: mai toccata con una finestra aperta", 0, riposo.Volte);
+        finestra.Close();
+        await Finche(() => riposo.Volte > 0);
+        await Respira(500);
+        Uguale("memoria: restituita una volta sola per riposo", 1, riposo.Volte);
+        riposo.Ricomincia();
+        alLavoro = true;
+        await Respira(500);
+        Uguale("memoria: un download ripartito durante l'attesa la annulla", 1, riposo.Volte);
+        alLavoro = false;
+        riposo.Ricomincia();
+        await Finche(() => riposo.Volte > 1);
+        Uguale("memoria: restituita di nuovo al riposo seguente", 2, riposo.Volte);
     }
 
     private static async Task ProveAggiornamenti()
@@ -493,7 +625,7 @@ public static class Prove
             async Task<FinestraInformazioni> Apri()
             {
                 Aperta<FinestraInformazioni>()?.Close();
-                Premi((Button)regia.Finestra.FindName("Informazioni"));
+                Premi((Button)regia.Finestra!.FindName("Informazioni"));
                 var w = Aperta<FinestraInformazioni>()!;
                 await Finche(() => In<TextBlock>(w, "Disponibile").Text is { Length: > 0 } t && !t.StartsWith("Controllo"));
                 return w;
@@ -553,7 +685,7 @@ public static class Prove
         var eventi = 0;
         motore.Cambiato += _ => Interlocked.Increment(ref eventi);
         await regia.AvviaAsync(ridotto: false, mostraIcona: false);
-        var elenco = (ListView)regia.Finestra.FindName("Elenco");
+        var elenco = (ListView)regia.Finestra!.FindName("Elenco");
         elenco.SelectedIndex = 0;
         await Respira(800);
 
@@ -590,7 +722,7 @@ public static class Prove
         Verifica("elenco virtualizzato", contenitori is > 3 and < 40, $"{contenitori} righe create su {quanti}");
         Verifica("thread dell'interfaccia quasi libero", quota < 0.25, $"occupato {quota:P1}, passaggio piu' lungo {piuLungo.TotalMilliseconds:0} ms");
         Verifica("nessun blocco percepibile", piuLungo.TotalMilliseconds < 100);
-        regia.Finestra.ChiudiDavvero();
+        regia.Finestra!.ChiudiDavvero();
         regia.Elenco.Dispose();
         await motore.DisposeAsync();
     }
