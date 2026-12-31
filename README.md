@@ -60,3 +60,7 @@ Se ne parli o lo proponi su una pagina web, metti per favore la stessa citazione
 ```markdown
 Basato su [Sirc Downloader](https://github.com/notsirc/sirc-downloader) di notsirc
 ```
+
+---
+
+Made in Italy with ❤️ 🇮🇹
