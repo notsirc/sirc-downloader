@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_nomeApp__",
+  "version": "1.1.0",
+  "description": "Passa i download del browser al programma installato su questo PC.",
+  "default_locale": "it",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu2cDh0gFur9PHExMGNZfy3lz+7qFhORuTw23b0yi+BPe+GJihOE0hKP80p1LdRN8ZnsNBpGzes2KixhCiAM6FXIaPp5y7hyfe7vHXT5doHKfJY31mNS3Cj9CGKauep/hglAkn+NlBCUmAUlxSbRP2t56ob7Yb+cqKew6j6/OfoD9vDY2AfYAIWPNLAKdPNnQvnvy+eoF3zScP2SqAAwzOd6FpeU8MMMXzrkb1F8Xs/iOxbhbbo6EDYwMfqAVTvhf1Df9YFPmo6u6onwjnzM6oNhJMTrp1N6WduvaQzxoiXkrF3g5DsslvXefM6eKe7XCsiaWUkeCXkgj0ROZC5ak2QIDAQAB",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "alarms",
+    "contextMenus",
+    "cookies",
+    "downloads",
+    "storage",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "sfondo.js"
+  },
+  "action": {
+    "default_title": "__MSG_nomeApp__",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icone/fulmine-16.png",
+      "32": "icone/fulmine-32.png",
+      "48": "icone/fulmine-48.png",
+      "128": "icone/fulmine-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "opzioni.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icone/fulmine-16.png",
+    "32": "icone/fulmine-32.png",
+    "48": "icone/fulmine-48.png",
+    "128": "icone/fulmine-128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src http://127.0.0.1:47615 http://127.0.0.1:47616 http://127.0.0.1:47617"
+  }
+}

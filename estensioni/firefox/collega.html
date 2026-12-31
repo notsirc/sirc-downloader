@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title></title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body class="pagina">
+  <main>
+    <h1 data-testo="Collega a {nome}"></h1>
+    <p data-testo="{nome} mostra una domanda con un codice. Accetta solo se è uguale a questo:"></p>
+    <p id="codice" class="codice" aria-live="polite">– – –</p>
+    <p id="esito" class="stato" role="status"></p>
+    <button id="riprova" class="principale" hidden>Riprova con un codice nuovo</button>
+    <p class="nota">Tieni aperta questa scheda finché il collegamento non è finito.</p>
+  </main>
+  <script src="comune.js"></script>
+  <script src="collega.js"></script>
+</body>
+</html>

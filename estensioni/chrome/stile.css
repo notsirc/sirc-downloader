@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light dark;
+  --testo: #1c2330;
+  --tenue: #5a6475;
+  --fondo: #ffffff;
+  --bordo: #d5dae3;
+  --accento: #1f5fd6;
+  --bene: #1a7a3c;
+  --attenzione: #9a5200;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --testo: #e9ecf2;
+    --tenue: #a4adbd;
+    --fondo: #1d2129;
+    --bordo: #3a414e;
+    --accento: #7aa7ff;
+    --bene: #6fd08f;
+    --attenzione: #ffb45c;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fondo); color: var(--testo); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.popup { width: 290px; padding: 14px 16px 12px; }
+.pagina main { max-width: 520px; margin: 48px auto; padding: 0 20px; }
+h1 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.pagina h1 { margin-bottom: 20px; font-size: 24px; }
+small { display: block; color: var(--tenue); font-size: 12px; overflow-wrap: anywhere; }
+.stato { margin: 0 0 12px; color: var(--tenue); }
+.stato[data-esito="bene"] { color: var(--bene); }
+.stato[data-esito="attenzione"] { color: var(--attenzione); }
+.nota { margin: 4px 0 20px; color: var(--tenue); font-size: 13px; }
+.riga { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--bordo); }
+form label:not(.riga) { display: block; margin-bottom: 4px; font-weight: 600; }
+form .riga { margin-bottom: 20px; }
+input[type="number"], input[type="text"], textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 6px; background: transparent; color: inherit; font: inherit;
+}
+.interruttore { flex: none; width: 18px; height: 18px; accent-color: var(--accento); }
+button { font: inherit; cursor: pointer; }
+.principale { width: 100%; margin-bottom: 12px; padding: 9px 14px; border: 0; border-radius: 6px; background: var(--accento); color: var(--fondo); font-weight: 600; }
+.pagina .principale { width: auto; }
+.collegamento { padding: 6px 0 0; border: 0; background: none; color: var(--accento); }
+.codice { margin: 20px 0; font: 600 44px/1.1 Consolas, monospace; letter-spacing: .06em; }
+:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }

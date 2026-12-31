@@ -1,0 +1,224 @@
+<l:FinestraBase x:Class="Saetta.App.FinestraPrincipale"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:l="clr-namespace:Saetta.App"
+                Width="1080" Height="800" MinWidth="880" MinHeight="520" AllowDrop="True" WindowStartupLocation="CenterScreen">
+  <l:FinestraBase.Resources>
+    <Style x:Key="Cella" TargetType="TextBlock">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </l:FinestraBase.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" MinHeight="120" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition x:Name="RigaDettagli" Height="316" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <DockPanel Margin="18,8,10,6" LastChildFill="False">
+      <Button x:Name="Aggiungi" Content="A_ggiungi" Style="{StaticResource PulsantePrimario}" l:Extra.Icona="{StaticResource IconaAggiungi}" Margin="0,0,10,0" ToolTip="Aggiungi download (Ctrl+N)" Click="SuAggiungi" />
+      <Button x:Name="Avvia" Content="A_vvia" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaAvvia}" ToolTip="Avvia o riprendi (Spazio)" Click="SuAvvia" />
+      <Button x:Name="Pausa" Content="_Pausa" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaPausa}" ToolTip="Metti in pausa (Spazio)" Click="SuPausa" />
+      <Button x:Name="Rimuovi" Content="_Rimuovi" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaRimuovi}" ToolTip="Togli dall'elenco (Canc)" Click="SuRimuovi" />
+      <Button DockPanel.Dock="Right" x:Name="Informazioni" Content="?" Style="{StaticResource PulsanteQuieto}" MinWidth="36" ToolTip="Versione e aggiornamenti (F1)" AutomationProperties.Name="Versione e aggiornamenti" Click="SuInformazioni" />
+      <Button DockPanel.Dock="Right" Content="_Impostazioni" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaImpostazioni}" Click="SuImpostazioni" />
+      <Button DockPanel.Dock="Right" Content="Importa par_ziale" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaImporta}" ToolTip="Continua un file .crdownload o .part lasciato a metà da un altro programma" Click="SuImporta" />
+    </DockPanel>
+
+    <Border Grid.Row="1" BorderBrush="{DynamicResource Filo}" BorderThickness="0,0,0,1" Padding="18,0,18,0">
+      <StackPanel x:Name="Filtri" Orientation="Horizontal">
+        <RadioButton x:Name="FiltroTutti" Style="{StaticResource Filtro}" IsChecked="True" Tag="Tutti" Checked="SuFiltro" />
+        <RadioButton x:Name="FiltroInCorso" Style="{StaticResource Filtro}" Tag="InCorso" Checked="SuFiltro" />
+        <RadioButton x:Name="FiltroCompletati" Style="{StaticResource Filtro}" Tag="Completati" Checked="SuFiltro" />
+        <RadioButton x:Name="FiltroDaSistemare" Style="{StaticResource Filtro}" Tag="DaSistemare" Checked="SuFiltro" />
+      </StackPanel>
+    </Border>
+
+    <ListView x:Name="Elenco" Grid.Row="2" SelectionMode="Extended" AutomationProperties.Name="Elenco dei download"
+              SelectionChanged="SuSelezione" MouseDoubleClick="SuDoppioClic" PreviewKeyDown="SuTasto" SizeChanged="SuLarghezza">
+      <ListView.ContextMenu>
+        <ContextMenu Opened="SuMenuAperto">
+          <MenuItem x:Name="MenuApri" Header="_Apri" InputGestureText="Invio" FontWeight="SemiBold" Click="SuApri" />
+          <MenuItem x:Name="MenuCartella" Header="Apri car_tella" Click="SuApriCartella" />
+          <Separator />
+          <MenuItem x:Name="MenuAvvia" Header="A_vvia" InputGestureText="Spazio" Click="SuAvvia" />
+          <MenuItem x:Name="MenuPausa" Header="_Pausa" InputGestureText="Spazio" Click="SuPausa" />
+          <Separator />
+          <MenuItem x:Name="MenuCopia" Header="_Copia link" Click="SuCopiaLink" />
+          <MenuItem x:Name="MenuRinnova" Header="Rin_nova link…" Click="SuRinnova" />
+          <MenuItem x:Name="MenuSpecchio" Header="Aggiungi _mirror…" Click="SuSpecchio" />
+          <MenuItem x:Name="MenuLimite" Header="_Limite di velocità…" Click="SuLimite" />
+          <Separator />
+          <MenuItem x:Name="MenuRicomincia" Header="Ric_omincia da zero…" Click="SuRicomincia" />
+          <MenuItem x:Name="MenuRimuovi" Header="_Rimuovi…" InputGestureText="Canc" Click="SuRimuovi" />
+        </ContextMenu>
+      </ListView.ContextMenu>
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+          <Setter Property="Height" Value="46" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Descrizione}" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.View>
+        <GridView x:Name="Colonne" AllowsColumnReorder="False">
+          <GridViewColumn Width="320">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Nome" Padding="18,6,6,7" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <Grid Margin="12,0,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28" />
+                    <ColumnDefinition />
+                  </Grid.ColumnDefinitions>
+                  <Path StrokeThickness="1.7">
+                    <Path.Style>
+                      <Style TargetType="Path" BasedOn="{StaticResource Segno}">
+                        <Setter Property="HorizontalAlignment" Value="Left" />
+                        <Setter Property="Stroke" Value="{DynamicResource TestoTenue}" />
+                        <Setter Property="Data" Value="{StaticResource SegnoInCoda}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Stato}" Value="InCorso">
+                            <Setter Property="Data" Value="{StaticResource SegnoInCorso}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Accento}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Connessione">
+                            <Setter Property="Data" Value="{StaticResource SegnoAttesa}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Accento}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Verifica">
+                            <Setter Property="Data" Value="{StaticResource SegnoAttesa}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Accento}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="InAttesa">
+                            <Setter Property="Data" Value="{StaticResource SegnoAttesa}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="InPausa">
+                            <Setter Property="Data" Value="{StaticResource SegnoPausa}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Completato">
+                            <Setter Property="Data" Value="{StaticResource SegnoCompletato}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Riuscito}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="LinkScaduto">
+                            <Setter Property="Data" Value="{StaticResource SegnoLinkScaduto}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Attenzione}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="FileCambiato">
+                            <Setter Property="Data" Value="{StaticResource SegnoFileCambiato}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Attenzione}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Errore">
+                            <Setter Property="Data" Value="{StaticResource SegnoErrore}" />
+                            <Setter Property="Stroke" Value="{DynamicResource Errore}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Path.Style>
+                  </Path>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Nome}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nome}" />
+                    <TextBlock Text="{Binding Sotto}" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource TestoTenue}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Width="156">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Avanzamento" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="44" />
+                  </Grid.ColumnDefinitions>
+                  <l:BarraAvanzamento Height="6" Quota="{Binding Quota}">
+                    <l:BarraAvanzamento.Style>
+                      <Style TargetType="l:BarraAvanzamento">
+                        <Setter Property="Vuoto" Value="{DynamicResource Premuto}" />
+                        <Setter Property="Pieno" Value="{DynamicResource BordoCampo}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Stato}" Value="InCorso"><Setter Property="Pieno" Value="{DynamicResource Accento}" /></DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Verifica"><Setter Property="Pieno" Value="{DynamicResource Accento}" /></DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Completato"><Setter Property="Pieno" Value="{DynamicResource Riuscito}" /></DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="LinkScaduto"><Setter Property="Pieno" Value="{DynamicResource Attenzione}" /></DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="FileCambiato"><Setter Property="Pieno" Value="{DynamicResource Attenzione}" /></DataTrigger>
+                          <DataTrigger Binding="{Binding Stato}" Value="Errore"><Setter Property="Pieno" Value="{DynamicResource Errore}" /></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </l:BarraAvanzamento.Style>
+                  </l:BarraAvanzamento>
+                  <TextBlock Grid.Column="1" Text="{Binding Percentuale}" Style="{StaticResource Cella}" HorizontalAlignment="Right" />
+                </Grid>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Width="100">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Dimensione" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate><TextBlock Text="{Binding Dimensione}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Width="94">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Velocità" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate><TextBlock Text="{Binding Velocita}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Width="104">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Residuo" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate><TextBlock Text="{Binding Residuo}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Width="92">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Connessioni" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate><TextBlock Text="{Binding Connessioni}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Width="122">
+            <GridViewColumn.Header><GridViewColumnHeader Content="Stato" Padding="18,6,6,7" /></GridViewColumn.Header>
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding StatoTesto}" Margin="12,0,0,0">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Cella}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Stato}" Value="LinkScaduto"><Setter Property="Foreground" Value="{DynamicResource Attenzione}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Stato}" Value="FileCambiato"><Setter Property="Foreground" Value="{DynamicResource Attenzione}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Stato}" Value="Errore"><Setter Property="Foreground" Value="{DynamicResource Errore}" /></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+        </GridView>
+      </ListView.View>
+    </ListView>
+
+    <StackPanel x:Name="ElencoVuoto" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" Visibility="Collapsed">
+      <TextBlock x:Name="VuotoTitolo" Style="{StaticResource Sottotitolo}" HorizontalAlignment="Center" />
+      <TextBlock x:Name="VuotoTesto" Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" />
+    </StackPanel>
+
+    <GridSplitter Grid.Row="3" Height="5" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" ResizeDirection="Rows" Margin="0,-2,0,-3" Panel.ZIndex="1"
+                  FocusVisualStyle="{StaticResource AnelloInterno}" AutomationProperties.Name="Altezza dei dettagli" DragCompleted="SuDivisore" KeyUp="SuDivisoreTasto" />
+    <Border Grid.Row="4" BorderBrush="{DynamicResource Filo}" BorderThickness="0,1,0,1">
+      <l:PannelloDettagli x:Name="Dettagli" />
+    </Border>
+
+    <DockPanel Grid.Row="5" Margin="18,5,10,6">
+      <Button x:Name="LimiteTotale" DockPanel.Dock="Right" Style="{StaticResource PulsanteQuieto}" MinHeight="28" ToolTip="Limite per tutti i download insieme" Click="SuLimiteTotale" />
+      <TextBlock x:Name="Velocita" FontFamily="{StaticResource CarattereTitoli}" FontSize="17" VerticalAlignment="Center" MinWidth="104" AutomationProperties.Name="Velocità totale" />
+      <TextBlock x:Name="Riepilogo" Style="{StaticResource Nota}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+    </DockPanel>
+  </Grid>
+</l:FinestraBase>

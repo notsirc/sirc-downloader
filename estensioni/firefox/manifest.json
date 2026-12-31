@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_nomeApp__",
+  "version": "1.0.0",
+  "description": "Passa i download del browser al programma installato su questo PC.",
+  "default_locale": "it",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{99988384-bac3-46bc-8610-86dd034934a8}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["browsingActivity", "websiteContent"]
+      }
+    }
+  },
+  "permissions": [
+    "alarms",
+    "contextMenus",
+    "cookies",
+    "downloads",
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "scripts": ["comune.js", "sfondo.js"]
+  },
+  "browser_action": {
+    "default_title": "__MSG_nomeApp__",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icone/fulmine-16.png",
+      "32": "icone/fulmine-32.png",
+      "48": "icone/fulmine-48.png",
+      "128": "icone/fulmine-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "opzioni.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icone/fulmine-16.png",
+    "32": "icone/fulmine-32.png",
+    "48": "icone/fulmine-48.png",
+    "128": "icone/fulmine-128.png"
+  },
+  "content_security_policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src http://127.0.0.1:47615 http://127.0.0.1:47616 http://127.0.0.1:47617"
+}

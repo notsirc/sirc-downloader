@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Nome del file fisso: collegamenti e avvio automatico non si rompono se cambia nome-app.txt. -->
+    <AssemblyName>Downloader</AssemblyName>
+    <AssemblyTitle>$(NomeApp)</AssemblyTitle>
+    <RootNamespace>Saetta.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <!-- Solo per NotifyIcon nell'area di notifica. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('Risorse\Icona.ico')">Risorse\Icona.ico</ApplicationIcon>
+    <NeutralLanguage>it</NeutralLanguage>
+    <!-- L'installer porta con se' .NET nella cartella "runtime"; senza quella cartella si usa il .NET installato nel PC. -->
+    <AppHostDotNetSearch>AppRelative;Global</AppHostDotNetSearch>
+    <AppHostRelativeDotNet>runtime</AppHostRelativeDotNet>
+    <!-- WFO0003 vuole il DPI impostato da WinForms, ma le finestre sono WPF: per loro vale il manifest. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- Finto=true: interfaccia con dati dimostrativi, senza motore ne' ponte. Solo per sviluppo. -->
+    <Finto Condition="'$(Finto)'==''">false</Finto>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Finto)'=='true'">
+    <DefineConstants>$(DefineConstants);FINTO</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <!-- WPF toglie questi due dagli using impliciti. -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="Risorse\Icona.ico" Condition="Exists('Risorse\Icona.ico')" />
+    <ProjectReference Include="..\Saetta.Contratti\Saetta.Contratti.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Finto)'!='true'">
+    <Compile Remove="Finto\**" />
+    <ProjectReference Include="..\Saetta.Motore\Saetta.Motore.csproj" />
+    <ProjectReference Include="..\Saetta.Ponte\Saetta.Ponte.csproj" />
+  </ItemGroup>
+</Project>

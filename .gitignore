@@ -1,0 +1,19 @@
+# Programma compilato e dati personali di chi lo usa
+/app/
+/pacchetti/
+/rilascio/
+
+# SDK locale e file intermedi
+/strumenti/
+bin/
+obj/
+
+# Chiave privata che firma gli aggiornamenti: mai pubblicarla
+/chiavi/
+*.dpapi
+
+# Appunti di lavoro locali
+/docs/REGOLE-AGENTI.md
+/docs/PIANO-*.md
+/.claude/
+/.playwright-cli/

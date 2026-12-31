@@ -1,0 +1,147 @@
+<UserControl x:Class="Saetta.App.PannelloDettagli"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Saetta.App"
+             Foreground="{DynamicResource Testo}" Focusable="False">
+  <UserControl.Resources>
+    <Style x:Key="Voce" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TestoTenue}" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Margin" Value="0,3,14,3" />
+    </Style>
+    <Style x:Key="Valore" TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,2,0,3" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="Chiave" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TestoTenue}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="6,0,18,0" />
+    </Style>
+    <Style x:Key="Campione" TargetType="Rectangle">
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Stroke" Value="{DynamicResource BordoCampo}" />
+      <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+  </UserControl.Resources>
+  <Grid>
+    <TextBlock x:Name="Vuoto" Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="24"
+               Text="Seleziona un download per vedere quali parti del file ci sono già e da dove arrivano." />
+    <Grid x:Name="Pieno" Margin="18,11,18,12" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="78" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <DockPanel MinHeight="30">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+          <Button x:Name="Rinnova" Content="Rin_nova link" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" l:Extra.Icona="{StaticResource IconaRinnova}" Click="SuRinnova" />
+          <Button x:Name="Ricomincia" Content="Ricomin_cia" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" Click="SuRicomincia" />
+          <Button x:Name="Cartella" Content="Apri car_tella" Style="{StaticResource PulsantePiccolo}" l:Extra.Icona="{StaticResource IconaCartella}" Click="SuCartella" />
+        </StackPanel>
+        <TextBlock x:Name="Nome" Style="{StaticResource Sottotitolo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </DockPanel>
+
+      <Border x:Name="Riquadro" Grid.Row="1" Background="{DynamicResource AttenzioneFondo}" BorderBrush="{DynamicResource AttenzioneBordo}" BorderThickness="1" CornerRadius="3" Padding="12,8" Margin="0,8,0,0">
+        <TextBlock x:Name="Spiegazione" Style="{StaticResource Corpo}" FontSize="13" />
+      </Border>
+
+      <l:MappaSegmenti x:Name="Mappa" Grid.Row="2" Margin="0,9,0,0"
+                       Fondo="{DynamicResource MappaFondo}" Manca="{DynamicResource MappaManca}" Assegnata="{DynamicResource MappaAssegnata}"
+                       Presente="{DynamicResource MappaPresente}" Scintilla="{DynamicResource Scintilla}" Testo="{DynamicResource MappaTesto}" />
+
+      <WrapPanel x:Name="Legenda" Grid.Row="3" Margin="0,7,0,0">
+        <Rectangle Style="{StaticResource Campione}" Fill="{DynamicResource MappaPresente}" />
+        <TextBlock Style="{StaticResource Chiave}" Text="Già su disco" />
+        <Rectangle Style="{StaticResource Campione}" Fill="{DynamicResource MappaAssegnata}" />
+        <TextBlock Style="{StaticResource Chiave}" Text="In arrivo" />
+        <Rectangle Style="{StaticResource Campione}" Fill="{DynamicResource MappaManca}" />
+        <TextBlock Style="{StaticResource Chiave}" Text="Manca" />
+        <Border Background="{DynamicResource MappaFondo}" Width="11" Height="13" CornerRadius="1">
+          <Path Data="M 6,1 L 2.4,7 L 4.6,7 L 3.8,12 L 8.4,5.6 L 6,5.6 L 7.4,1 Z" Fill="{DynamicResource Scintilla}" />
+        </Border>
+        <TextBlock Style="{StaticResource Chiave}" Text="Una connessione al lavoro" Margin="6,0,0,0" />
+      </WrapPanel>
+
+      <Grid Grid.Row="4" Margin="0,11,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="2*" />
+          <ColumnDefinition Width="26" />
+          <ColumnDefinition Width="3*" />
+        </Grid.ColumnDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid VerticalAlignment="Top">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock Grid.Row="0" Style="{StaticResource Voce}" Text="Scaricati" />
+          <TextBlock Grid.Row="0" Grid.Column="1" x:Name="Scaricati" Style="{StaticResource Valore}" />
+          <TextBlock Grid.Row="1" Style="{StaticResource Voce}" Text="Connessioni" />
+          <TextBlock Grid.Row="1" Grid.Column="1" x:Name="Connessioni" Style="{StaticResource Valore}" />
+          <TextBlock Grid.Row="2" Style="{StaticResource Voce}" Text="Ripresa" />
+          <TextBlock Grid.Row="2" Grid.Column="1" x:Name="Ripresa" Style="{StaticResource Valore}" />
+          <TextBlock Grid.Row="3" Style="{StaticResource Voce}" Text="Limite" />
+          <TextBlock Grid.Row="3" Grid.Column="1" x:Name="Limite" Style="{StaticResource Valore}" />
+          <TextBlock Grid.Row="4" Style="{StaticResource Voce}" Text="Cartella" />
+          <TextBlock Grid.Row="4" Grid.Column="1" x:Name="Percorso" Style="{StaticResource Valore}" />
+        </Grid>
+        </ScrollViewer>
+
+        <DockPanel Grid.Column="2">
+          <DockPanel DockPanel.Dock="Top" Margin="0,-3,0,5">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button x:Name="AggiungiFonte" Content="Aggiungi _mirror" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" Click="SuAggiungiFonte" />
+              <Button x:Name="RimuoviFonte" Content="Rimuovi" Style="{StaticResource PulsantePiccolo}" AutomationProperties.Name="Rimuovi il mirror selezionato" IsEnabled="False" Click="SuRimuoviFonte" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Sottotitolo}" FontSize="14.5" Text="Fonti" VerticalAlignment="Center" />
+          </DockPanel>
+          <Border BorderBrush="{DynamicResource Filo}" BorderThickness="1">
+            <ListView x:Name="Fonti" SelectionMode="Single" SelectionChanged="SuFonteScelta" SizeChanged="SuLarghezzaFonti" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Siti da cui arriva il file">
+              <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                  <Setter Property="MinHeight" Value="26" />
+                  <Setter Property="ToolTip" Value="{Binding Spiegazione}" />
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Descrizione}" />
+                  <Setter Property="AutomationProperties.HelpText" Value="{Binding Spiegazione}" />
+                </Style>
+              </ListView.ItemContainerStyle>
+              <ListView.View>
+                <GridView AllowsColumnReorder="False">
+                  <GridViewColumn Header="Sito" Width="190">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate><TextBlock Text="{Binding Sito}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}" /></DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Stato" Width="200">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate><TextBlock Text="{Binding Stato}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Conn." Width="52">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate><TextBlock Text="{Binding Connessioni}" /></DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Velocità" Width="84">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate><TextBlock Text="{Binding Velocita}" /></DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </Border>
+        </DockPanel>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

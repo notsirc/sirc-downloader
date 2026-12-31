@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title></title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body class="pagina">
+  <main>
+    <h1 data-testo="Opzioni di {nome}"></h1>
+    <form id="modulo">
+      <label for="minimo">Dimensione minima (MB)</label>
+      <input type="number" id="minimo" min="0" step="any" required>
+      <p class="nota">I file più piccoli restano al browser. Se la dimensione non è nota, il file viene catturato. Con 0 si cattura tutto.</p>
+
+      <label for="estensioni">Tipi di file da lasciare al browser</label>
+      <input type="text" id="estensioni" placeholder="pdf, jpg" autocomplete="off" spellcheck="false">
+      <p class="nota">Separati da virgole o spazi.</p>
+
+      <label for="siti">Siti esclusi</label>
+      <textarea id="siti" rows="6" placeholder="esempio.it" spellcheck="false"></textarea>
+      <p class="nota">Uno per riga. Vale anche per i sottodomini.</p>
+
+      <label class="riga">
+        <span>Cattura anche nelle finestre private<small>L'indirizzo resta nell'elenco dell'app anche dopo aver chiuso la finestra.</small></span>
+        <input type="checkbox" id="private" class="interruttore">
+      </label>
+
+      <button class="principale">Salva</button>
+      <p id="esito" class="stato" role="status"></p>
+    </form>
+  </main>
+  <script src="comune.js"></script>
+  <script src="opzioni.js"></script>
+</body>
+</html>

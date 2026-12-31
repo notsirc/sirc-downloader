@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- SoloServer=true: compila senza motore ne' ponte e prova da solo il server dei guasti. -->
+    <SoloServer Condition="'$(SoloServer)'==''">false</SoloServer>
+    <NoWarn Condition="'$(SoloServer)'=='true'">$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Saetta.Contratti\Saetta.Contratti.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SoloServer)'!='true'">
+    <ProjectReference Include="..\Saetta.Motore\Saetta.Motore.csproj" />
+    <ProjectReference Include="..\Saetta.Ponte\Saetta.Ponte.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SoloServer)'=='true'">
+    <Compile Remove="Motore\**;Ponte\**" />
+  </ItemGroup>
+</Project>

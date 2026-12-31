@@ -1,0 +1,45 @@
+<l:FinestraBase x:Class="Saetta.App.FinestraImporta"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:l="clr-namespace:Saetta.App"
+                Title="Importa parziale" Width="620" SizeToContent="Height" ResizeMode="CanMinimize">
+  <DockPanel Margin="22,18,22,18">
+    <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,16,0,0">
+      <Button DockPanel.Dock="Right" Content="Annulla" IsCancel="True" MinWidth="88" Click="SuAnnulla" />
+      <Button DockPanel.Dock="Right" x:Name="Importa" Content="_Controlla e continua" Style="{StaticResource PulsantePrimario}" IsDefault="True" IsEnabled="False" Margin="0,0,8,0" Click="SuImporta" />
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+      <ProgressBar x:Name="Attesa" Margin="0,14,0,0" Visibility="Collapsed" AutomationProperties.Name="Controllo in corso" />
+      <TextBlock x:Name="Esito" Style="{StaticResource Corpo}" Margin="0,10,0,0" Visibility="Collapsed" />
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-14,0" Padding="0,0,14,0">
+      <StackPanel x:Name="Campi">
+        <TextBlock Style="{StaticResource Corpo}" Margin="0,0,0,14"
+                   Text="Continua un download lasciato a metà da un altro programma. Lavoro su una copia: il file che scegli non viene toccato. Confronto ogni pezzo con il server a campioni e riscarico quelli mancanti o diversi. Per un controllo completo inserisci l'impronta del file, qui sotto." />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" MinWidth="112" />
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Label Style="{StaticResource Etichetta}" Content="File _parziale" Target="{Binding ElementName=Parziale}" Margin="0,0,16,0" />
+          <TextBox Grid.Column="1" x:Name="Parziale" l:Extra.Segnaposto="Un file .crdownload o .part" TextChanged="SuCampi" />
+          <Button Grid.Column="2" Content="S_foglia…" Margin="8,0,0,0" Click="SuSfogliaFile" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NotaFile" Style="{StaticResource Nota}" Margin="0,5,0,10" MinHeight="17.5" />
+          <Label Grid.Row="2" Style="{StaticResource Etichetta}" Content="In_dirizzo" Target="{Binding ElementName=Indirizzo}" Margin="0,0,16,10" />
+          <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Indirizzo" Margin="0,0,0,10" l:Extra.Segnaposto="Lo stesso link da cui era partito" TextChanged="SuCampi" />
+          <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="_Nome finale" Target="{Binding ElementName=Nome}" Margin="0,0,16,10" />
+          <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Nome" Margin="0,0,0,10" l:Extra.Segnaposto="Lo decide il server" />
+          <Label Grid.Row="4" Style="{StaticResource Etichetta}" Content="Car_tella" Target="{Binding ElementName=Cartella}" Margin="0,0,16,0" />
+          <ComboBox Grid.Row="4" Grid.Column="1" x:Name="Cartella" IsEditable="True" AutomationProperties.Name="Cartella" />
+          <Button Grid.Row="4" Grid.Column="2" Content="Sfo_glia…" Margin="8,0,0,0" Click="SuSfogliaCartella" />
+        </Grid>
+        <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="Avanzate" Margin="0,18,0,8" />
+        <l:PannelloAvanzate x:Name="Avanzate" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</l:FinestraBase>

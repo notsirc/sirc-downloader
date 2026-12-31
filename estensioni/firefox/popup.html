@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title></title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body class="popup">
+  <header>
+    <h1 data-testo="{nome}"></h1>
+    <p id="stato" class="stato" role="status">Controllo il collegamento…</p>
+  </header>
+
+  <button id="collega" class="principale" data-testo="Collega a {nome}" hidden></button>
+
+  <label class="riga">
+    <span>Cattura i download</span>
+    <input type="checkbox" id="attiva" class="interruttore">
+  </label>
+  <label class="riga" id="rigaSito">
+    <span>Cattura questo sito<small id="sito"></small></span>
+    <input type="checkbox" id="catturaSito" class="interruttore">
+  </label>
+
+  <button id="opzioni" class="collegamento">Opzioni</button>
+
+  <script src="comune.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

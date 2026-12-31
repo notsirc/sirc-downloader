@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <AssemblyMetadata Include="NomeApp" Value="$(NomeApp)" />
+    <AssemblyMetadata Include="RepositoryGitHub" Value="$(RepositoryGitHub)" />
+    <AssemblyMetadata Include="ChiavePubblica" Value="$(ChiavePubblica)" />
+  </ItemGroup>
+</Project>

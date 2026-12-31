@@ -1,0 +1,23 @@
+<l:FinestraBase x:Class="Saetta.App.FinestraSpecchi"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:l="clr-namespace:Saetta.App"
+                Title="Aggiungi mirror" Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
+  <DockPanel Margin="22,18,22,18">
+    <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,18,0,0">
+      <Button DockPanel.Dock="Right" x:Name="Chiudi" Content="Chiudi" IsCancel="True" MinWidth="88" Click="SuChiudi" />
+      <Button DockPanel.Dock="Right" x:Name="Aggiungi" Content="Controlla e a_ggiungi" Style="{StaticResource PulsantePrimario}" IsEnabled="False" Margin="0,0,8,0" Click="SuAggiungi" />
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel>
+        <TextBlock x:Name="Nome" Style="{StaticResource Sottotitolo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        <TextBlock Style="{StaticResource Corpo}" Margin="0,6,0,12"
+                   Text="Un mirror è un altro sito con lo stesso identico file. Lo uso insieme agli altri solo dopo aver confrontato dimensione e alcuni pezzi: se è diverso non prendo nemmeno un byte." />
+        <TextBox x:Name="Indirizzi" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="76" MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Indirizzi dei mirror, uno per riga" l:Extra.Segnaposto="Un indirizzo per riga" TextChanged="SuIndirizzi" />
+        <ProgressBar x:Name="Attesa" Margin="0,12,0,0" Visibility="Collapsed" AutomationProperties.Name="Controllo in corso" />
+        <TextBlock x:Name="Esito" Style="{StaticResource Corpo}" Margin="0,12,0,0" Visibility="Collapsed" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</l:FinestraBase>

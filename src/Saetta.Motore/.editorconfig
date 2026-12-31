@@ -1,0 +1,3 @@
+# L'app chiama il motore dal thread dell'interfaccia: nessun await deve tornarci.
+[*.cs]
+dotnet_diagnostic.CA2007.severity = error

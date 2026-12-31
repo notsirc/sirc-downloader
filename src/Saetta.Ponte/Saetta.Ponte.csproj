@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Saetta.Contratti\Saetta.Contratti.csproj" />
+  </ItemGroup>
+</Project>

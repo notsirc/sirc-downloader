@@ -1,0 +1,49 @@
+<l:FinestraBase x:Class="Saetta.App.FinestraRinnovo"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:l="clr-namespace:Saetta.App"
+                Title="Rinnova link" Width="560" SizeToContent="Height" ResizeMode="CanMinimize">
+  <DockPanel Margin="22,18,22,18">
+    <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,18,0,0">
+      <Button DockPanel.Dock="Right" x:Name="Chiudi" Content="Chiudi" IsCancel="True" MinWidth="88" Click="SuChiudi" />
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel>
+        <TextBlock x:Name="Nome" Style="{StaticResource Sottotitolo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="Situazione" Style="{StaticResource Corpo}" Margin="0,6,0,0" />
+
+        <StackPanel x:Name="Scelte">
+          <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="Dal browser" Margin="0,18,0,3" />
+          <TextBlock x:Name="Istruzioni" Style="{StaticResource Corpo}" />
+          <Button x:Name="ApriPagina" Style="{StaticResource PulsantePrimario}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="SuApriPagina" />
+          <StackPanel x:Name="InAttesaRiquadro" Visibility="Collapsed" Margin="0,12,0,0">
+            <ProgressBar AutomationProperties.Name="In attesa del download dal browser" />
+            <TextBlock x:Name="AttesaTesto" Style="{StaticResource Nota}" Margin="0,8,0,0" />
+          </StackPanel>
+
+          <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="Oppure incolla il link nuovo" Margin="0,20,0,6" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="LinkNuovo" AutomationProperties.Name="Link nuovo" l:Extra.Segnaposto="https://…" TextChanged="SuLinkNuovo" />
+            <Button x:Name="UsaLink" Grid.Column="1" Content="_Usa questo link" IsDefault="True" Margin="8,0,0,0" IsEnabled="False" Click="SuUsaLink" />
+          </Grid>
+        </StackPanel>
+
+        <Border x:Name="Riquadro" BorderBrush="{DynamicResource AttenzioneBordo}" Background="{DynamicResource AttenzioneFondo}" BorderThickness="1" CornerRadius="3" Padding="14,11,14,13" Margin="0,18,0,0" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock x:Name="EsitoTitolo" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="EsitoTesto" Style="{StaticResource Corpo}" Margin="0,4,0,0" />
+            <WrapPanel x:Name="Azioni" Margin="0,6,0,-2">
+              <Button x:Name="Forza" Content="Continua lo stesso" Style="{StaticResource PulsantePiccolo}" Margin="0,4,8,0" Click="SuForza" />
+              <Button x:Name="ComeNuovo" Content="Scarica come nuovo download" Style="{StaticResource PulsantePiccolo}" Margin="0,4,8,0" Click="SuComeNuovo" />
+              <Button x:Name="Ricomincia" Content="Ricomincia da zero" Style="{StaticResource PulsantePiccolo}" Margin="0,4,8,0" Click="SuRicomincia" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</l:FinestraBase>
