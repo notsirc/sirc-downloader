@@ -246,7 +246,7 @@ public sealed class MotoreFinto : IMotore
     public Task RimuoviSpecchioAsync(Guid id, string url) => Cambia(id, v => v with { Fonti = v.Fonti.Where(f => f.Url != url).ToArray() }, "RimuoviSpecchio");
 
     /// <summary>Solo per le prove: porta una voce in uno stato qualsiasi.</summary>
-    public Task Forza(Guid id, StatoDownload stato) => Cambia(id, v => v with { Stato = stato }, "Forza");
+    public Task Forza(Guid id, StatoDownload stato, string? messaggio = null) => Cambia(id, v => v with { Stato = stato, Messaggio = messaggio ?? v.Messaggio }, "Forza");
 
     public async ValueTask DisposeAsync() { await _orologio.DisposeAsync(); await Task.Delay(50); Chiamate.Enqueue("Dispose"); }
 }

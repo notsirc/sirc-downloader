@@ -60,7 +60,7 @@
               <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Spazio" Style="{StaticResource Nota}" Margin="0,5,0,10" MinHeight="17.5" />
               <Label Grid.Row="2" Style="{StaticResource Etichetta}" Content="{l:T '_Nome'}" Target="{Binding ElementName=Nome}" Margin="0,0,16,10" />
               <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Nome" Margin="0,0,0,10" l:Extra.Segnaposto="{l:T 'Lo decide il server'}" TextChanged="SuNome" />
-              <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="{l:T 'Connessio_ni'}" Target="{Binding ElementName=Connessioni}" Margin="0,0,16,0" />
+              <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="{l:T 'Conness_ioni'}" Target="{Binding ElementName=Connessioni}" Margin="0,0,16,0" />
               <DockPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" LastChildFill="False">
                 <ComboBox x:Name="Connessioni" IsEditable="True" Width="92" AutomationProperties.Name="{l:T 'Connessioni, da 1 a 256'}" />
                 <ComboBox x:Name="Limite" DockPanel.Dock="Right" IsEditable="True" Width="168" AutomationProperties.Name="{l:T 'Limite di velocità'}" />

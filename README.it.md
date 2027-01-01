@@ -26,7 +26,7 @@ Serve Windows 11 a 64 bit. Dovrebbe funzionare anche su Windows 10, ma non è st
 L'installer non ha un certificato a pagamento, quindi Windows può mostrare «PC protetto da Windows»: premi **Ulteriori informazioni**, poi **Esegui comunque**. Prima puoi confrontare l'impronta SHA-256 con quella scritta nella pagina del rilascio:
 
 ```powershell
-Get-FileHash .\Installa-Sirc-Downloader-1.3.0.exe
+Get-FileHash .\Installa-Sirc-Downloader-1.3.1.exe
 ```
 
 Poi collega il browser: i passi sono nella [guida](GUIDA.md).

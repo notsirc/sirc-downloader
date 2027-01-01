@@ -26,7 +26,7 @@ It requires 64-bit Windows 11. It should also work on Windows 10, but this has n
 The installer has no paid certificate, so Windows may show "Windows protected your PC": press **More info**, then **Run anyway**. Before that, you can compare its SHA-256 hash with the one on the release page:
 
 ```powershell
-Get-FileHash .\Installa-Sirc-Downloader-1.3.0.exe
+Get-FileHash .\Installa-Sirc-Downloader-1.3.1.exe
 ```
 
 Then connect the browser: the steps are in the [guide](GUIDE.md).

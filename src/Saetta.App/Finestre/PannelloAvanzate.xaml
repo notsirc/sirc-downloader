@@ -11,7 +11,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
-    <Label Grid.Row="0" Style="{StaticResource Etichetta}" Content="{l:T 'Re_ferer'}" Target="{Binding ElementName=Referer}" Margin="0,0,16,8" />
+    <Label Grid.Row="0" Style="{StaticResource Etichetta}" Content="{l:T '_Referer'}" Target="{Binding ElementName=Referer}" Margin="0,0,16,8" />
     <TextBox Grid.Row="0" Grid.Column="1" x:Name="Referer" Margin="0,0,0,8" l:Extra.Segnaposto="{l:T 'La pagina da cui parte il download'}" />
     <Label Grid.Row="1" Style="{StaticResource Etichetta}" Content="{l:T '_User agent'}" Target="{Binding ElementName=UserAgent}" Margin="0,0,16,8" />
     <TextBox Grid.Row="1" Grid.Column="1" x:Name="UserAgent" Margin="0,0,0,8" l:Extra.Segnaposto="{l:T 'Vuoto va bene quasi sempre'}" />

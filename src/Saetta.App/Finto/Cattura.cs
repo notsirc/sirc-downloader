@@ -59,6 +59,13 @@ public static class Cattura
                 await Prove.Respira(300);
                 Salva(p, File("dettagli-" + nome));
             }
+            var daControllare = Voce(StatoDownload.Completato);
+            elenco.SelectedItem = daControllare;
+            await motore.Forza(daControllare.Id, StatoDownload.Completato, Prove.AvvisiDiFine[0].Italiano);
+            elenco.ScrollIntoView(daControllare);
+            await Prove.Respira(300);
+            Salva(p, File("dettagli-completato-avviso"));
+            elenco.ScrollIntoView(elenco.Items[0]);
             elenco.SelectedItem = regia.Elenco.Voci.First(v => v.Voce.Dimensione is null);
             await Prove.Respira(300);
             Salva(p, File("dettagli-dimensione-ignota"));

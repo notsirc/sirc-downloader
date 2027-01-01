@@ -87,6 +87,31 @@ public static class Prove
         return vero();
     }
 
+    /// <summary>
+    /// Oltre il bordo destro di tutti gli schermi: chi usa il PC non vede le prove, e cio' che Windows riporta dentro (una finestra ridotta a icona)
+    /// finisce sull'ultimo monitor e non su quello principale. Una finestra non attivabile non prende la tastiera nemmeno con un clic.
+    /// </summary>
+    public static void Nascondi(Window w)
+    {
+        const int stileEsteso = -20, nonAttivabile = 0x08000000;
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+        _ = SetWindowLong(hwnd, stileEsteso, GetWindowLong(hwnd, stileEsteso) | nonAttivabile);
+        (w.Left, w.Top) = (SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth + 2000, 0);
+    }
+
+    /// <summary>Come WindowState = Normal, che pero' attiverebbe la finestra: Windows la porterebbe davanti a quella in uso.</summary>
+    private static void RipristinaSenzaAttivare(Window w) => ShowWindow(new System.Windows.Interop.WindowInteropHelper(w).Handle, 4);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int GetWindowLong(IntPtr finestra, int indice);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+    private static extern int SetWindowLong(IntPtr finestra, int indice, int valore);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShowWindow(IntPtr finestra, int come);
+
     private static void Premi(Button b)
     {
         if (!b.IsEnabled) throw new InvalidOperationException($"Pulsante disattivato: {b.Name} {b.Content}");
@@ -119,6 +144,7 @@ public static class Prove
         await ProveRidotta();
         await ProveVeglia();
         await ProveRiposo();
+        ProveAvvisi();
         await ProveAggiornamenti();
         await ProveFluidita();
     }
@@ -690,11 +716,15 @@ public static class Prove
         var fermo = regia.Elenco.Voci.First(v => v.Stato == StatoDownload.InPausa);
         await motore.AvviaAsync(fermo.Id);
         velocita.Text = "";
-        f.WindowState = WindowState.Normal;
+        RipristinaSenzaAttivare(f);
+        await Finche(() => f.WindowState == WindowState.Normal);
         Verifica("ripristinata: aggiornata subito", regia.Elenco.InVista && fermo.Stato == StatoDownload.InCorso && velocita.Text.Length > 0);
 
         // L'icona diventa rossa solo se qualcosa si ferma mentre la finestra non e' davanti, e torna normale appena la si guarda.
         Verifica("barra: gli errori di ieri non la colorano", !regia.ServeUtente);
+        // Windows puo' attivare la finestra di prova, e allora l'utente la sta gia' guardando: a icona non succede.
+        f.WindowState = WindowState.Minimized;
+        await Finche(() => !f.IsActive);
         await motore.Forza(fermo.Id, StatoDownload.LinkScaduto);
         await Finche(() => regia.ServeUtente);
         Verifica("barra: rossa se un download aspetta l'utente", f.TaskbarItemInfo.ProgressState == TaskbarItemProgressState.Error);
@@ -758,6 +788,40 @@ public static class Prove
         await Respira();
     }
 
+    /// <summary>Scritti dal motore quando il file e' finito ma puo' non essere buono.</summary>
+    public static readonly (string Italiano, string Inglese)[] AvvisiDiFine =
+    [
+        ("La parte importata da un altro programma è stata controllata solo a campioni: se il file non si apre, scegli Ricomincia.",
+            "The part imported from another program was only checked by sampling: if the file does not open, choose “Start over”."),
+        ("Il server non ha dichiarato la dimensione: non si può sapere se il file è intero, controllalo.",
+            "The server did not state the size: there is no way to know whether the file is whole, please check it."),
+    ];
+
+    private static void ProveAvvisi()
+    {
+        var pannello = new PannelloDettagli();
+        bool Visibile(string nome) => ((FrameworkElement)pannello.FindName(nome)).Visibility == Visibility.Visible;
+        VoceVista Finita(string? messaggio) => new(new VoceDownload
+        {
+            Id = Guid.NewGuid(), Url = "https://a.example/x.zip", NomeFile = "x.zip", Cartella = @"D:\Download", Dimensione = 10, Scaricati = 10, Stato = StatoDownload.Completato, Messaggio = messaggio,
+        });
+        foreach (var (lingua, scegli) in new (string, Func<(string Italiano, string Inglese), string>)[] { ("English", a => a.Inglese), ("Italiano", a => a.Italiano) })
+        {
+            App.ApplicaLingua(lingua);
+            foreach (var avviso in AvvisiDiFine)
+            {
+                var voce = Finita(avviso.Italiano);
+                pannello.Mostra(voce);
+                Uguale($"finito con avviso, {lingua}: nei dettagli", scegli(avviso), ((TextBlock)pannello.FindName("Spiegazione")).Text);
+                Uguale($"finito con avviso, {lingua}: nell'elenco", scegli(("Finito, ma da controllare: vedi i dettagli.", "Finished, but please check it: see the details.")), voce.Sotto);
+                Verifica($"finito con avviso, {lingua}: si puo' ricominciare", Visibile("Riquadro") && Visibile("Ricomincia") && !Visibile("Rinnova"));
+            }
+        }
+        var pulita = Finita(null);
+        pannello.Mostra(pulita);
+        Verifica("finito senza avvisi: niente riquadro", !Visibile("Riquadro") && !Visibile("Ricomincia") && pulita.Sotto == "a.example");
+    }
+
     private static async Task ProveRiposo()
     {
         var alLavoro = true;
@@ -771,10 +835,13 @@ public static class Prove
         riposo.Ricomincia();
         await Respira(500);
         Uguale("memoria: mai toccata con una finestra aperta", 0, riposo.Volte);
+        var occupata = Environment.WorkingSet;
         finestra.Close();
-        await Finche(() => riposo.Volte > 0);
+        await Finche(() => riposo.PagineRese > 0);
+        var rimasta = Environment.WorkingSet;
+        Verifica("memoria: a riposo la RAM occupata scende a meno di meta'", rimasta < occupata / 2, $"da {occupata >> 20} a {rimasta >> 20} MB");
         await Respira(500);
-        Uguale("memoria: restituita una volta sola per riposo", 1, riposo.Volte);
+        Uguale("memoria: restituita una volta sola per riposo", (1, 1), (riposo.Volte, riposo.PagineRese));
         riposo.Ricomincia();
         alLavoro = true;
         await Respira(500);
@@ -801,6 +868,14 @@ public static class Prove
         await Finche(() => riposo.Volte > 3);
         Uguale("memoria: restituita anche con la finestra ridotta a icona", 4, riposo.Volte);
         finestra.Close();
+
+        // Alla prima domanda e' fermo, alla seconda, dopo la raccolta, un download e' ripartito.
+        var domande = 0;
+        using var ripartito = new Riposo(Application.Current.Dispatcher, () => ++domande > 1, TimeSpan.FromMilliseconds(150));
+        ripartito.Ricomincia();
+        await Finche(() => domande > 1);
+        await Respira(200);
+        Uguale("memoria: le pagine restano se un download riparte durante la raccolta", (1, 0, 2), (ripartito.Volte, ripartito.PagineRese, domande));
     }
 
     private static async Task ProveAggiornamenti()

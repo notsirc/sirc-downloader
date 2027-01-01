@@ -30,7 +30,7 @@ public class FinestraBase : Window
         {
             Tema.ColoraBarra(this);
 #if FINTO
-            if (Prove.InProva) { Left = -20000; Top = -20000; }
+            if (Prove.InProva) Prove.Nascondi(this);
 #endif
             if (SizeToContent != SizeToContent.Manual) MaxHeight = AltezzaDisponibile();
         };

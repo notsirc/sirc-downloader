@@ -33,7 +33,7 @@
           <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Indirizzo" Margin="0,0,0,10" l:Extra.Segnaposto="{l:T 'Lo stesso link da cui era partito'}" TextChanged="SuCampi" />
           <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="{l:T '_Nome finale'}" Target="{Binding ElementName=Nome}" Margin="0,0,16,10" />
           <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Nome" Margin="0,0,0,10" l:Extra.Segnaposto="{l:T 'Lo decide il server'}" />
-          <Label Grid.Row="4" Style="{StaticResource Etichetta}" Content="{l:T 'Car_tella'}" Target="{Binding ElementName=Cartella}" Margin="0,0,16,0" />
+          <Label Grid.Row="4" Style="{StaticResource Etichetta}" Content="{l:T 'Cart_ella'}" Target="{Binding ElementName=Cartella}" Margin="0,0,16,0" />
           <ComboBox Grid.Row="4" Grid.Column="1" x:Name="Cartella" IsEditable="True" AutomationProperties.Name="{l:T 'Cartella'}" />
           <Button Grid.Row="4" Grid.Column="2" Content="{l:T 'Sfo_glia…'}" Margin="8,0,0,0" Click="SuSfogliaCartella" />
         </Grid>

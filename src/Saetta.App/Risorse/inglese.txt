@@ -612,6 +612,10 @@ en: The size or the content does not match. Not a single byte is taken from this
 it: Il sito non risponde o non permette di scaricare a pezzi. Lo riprovo da solo di tanto in tanto.
 en: The site is not responding or does not allow downloading in pieces. It is retried automatically from time to time.
 
+# VoceVista.cs
+it: Finito, ma da controllare: vedi i dettagli.
+en: Finished, but please check it: see the details.
+
 # Avviso.xaml
 it: Chiudi avviso
 en: Close notice
@@ -639,7 +643,7 @@ it: S_foglia…
 en: Bro_wse…
 it: _Nome
 en: _Name
-it: Connessio_ni
+it: Conness_ioni
 en: _Connections
 it: Connessioni, da 1 a 256
 en: Connections, from 1 to 256
@@ -683,7 +687,7 @@ it: Lo stesso link da cui era partito
 en: The same link it started from
 it: _Nome finale
 en: Final _name
-it: Car_tella
+it: Cart_ella
 en: F_older
 it: Sfo_glia…
 en: Brow_se…
@@ -901,7 +905,7 @@ it: Un mirror è un altro sito con lo stesso identico file. Lo uso insieme agli 
 en: A mirror is another site with the exact same file. It is used together with the others only after comparing the size and a few pieces: if it is different, not a single byte is taken from it.
 
 # PannelloAvanzate.xaml
-it: Re_ferer
+it: _Referer
 en: _Referer
 it: La pagina da cui parte il download
 en: The page the download starts from

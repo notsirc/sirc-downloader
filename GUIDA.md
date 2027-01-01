@@ -87,7 +87,7 @@ Solo per l'autore del progetto.
 
 1. Aumenta `<Version>` in `src\Directory.Build.props`.
 2. In PowerShell 7 esegui `.\crea-rilascio.ps1`. Crea installer, firma e zip dell'estensione per Chrome in `rilascio\<versione>`, e non pubblica nulla.
-3. Su GitHub crea un rilascio con etichetta `v1.3.0` (il numero della versione) e allega **tutti e tre** i file. Scrivi le novità in due parti, `## Italiano` e `## English`: la finestra **?** mostra solo quella nella lingua dell'utente.
+3. Su GitHub crea un rilascio con etichetta `v1.3.1` (il numero della versione) e allega **tutti e tre** i file. Scrivi le novità in due parti, `## Italiano` e `## English`: la finestra **?** mostra solo quella nella lingua dell'utente.
 4. Se è cambiata l'estensione di Firefox, crea lo zip con `.\prepara-pacchetto.ps1 -Versione <numero più alto>` e caricalo nella sua pagina su addons.mozilla.org.
 
 La prima volta lo script crea la chiave di firma in `chiavi`. Fanne subito una copia su una chiavetta con `.\crea-rilascio.ps1 -CopiaChiave F:\chiave-sirc`: chiede una password e la protegge. **Non pubblicarla e non perderla:** senza, chi ha già il programma non può più aggiornarlo con il pulsante.

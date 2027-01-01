@@ -77,10 +77,11 @@ static partial class ProveTesti
             var menu = string.Concat(Menu().Matches(xaml).Select(m => m.Value));
             var finestra = Pannello().Replace(Menu().Replace(xaml, ""), m => file[m.Groups[1].Value + ".xaml"] + m.Value);
             foreach (var (dove, pezzo) in new[] { (nome, finestra), (nome + ", menu", menu) })
-                doppi.AddRange(Sorgente.InFinestra(pezzo).Select(t => inglese[t]).Distinct().Where(t => t.Contains('_')).GroupBy(t => char.ToUpperInvariant(t[t.IndexOf('_') + 1]))
-                    .Where(g => g.Count() > 1).Select(g => $"{dove}, tasto {g.Key}: {string.Join(", ", g)}"));
+                foreach (var (lingua, testi) in new[] { ("italiano", Sorgente.InFinestra(pezzo)), ("inglese", Sorgente.InFinestra(pezzo).Select(t => inglese[t])) })
+                    doppi.AddRange(testi.Distinct().Where(t => t.Contains('_')).GroupBy(t => char.ToUpperInvariant(t[t.IndexOf('_') + 1]))
+                        .Where(g => g.Count() > 1).Select(g => $"{dove}, in {lingua}, tasto {g.Key}: {string.Join(", ", g)}"));
         }
-        Nessuno("In inglese un tasto di scelta rapida si ripete nella stessa finestra", doppi);
+        Nessuno("Un tasto di scelta rapida si ripete nella stessa finestra", doppi);
         return Task.CompletedTask;
     }
 

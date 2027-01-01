@@ -54,9 +54,10 @@ public sealed class VoceVista : INotifyPropertyChanged
         var inCorso = voce.Stato == StatoDownload.InCorso;
         Nome = voce.NomeFile;
         StatoTesto = Formato.Stato(voce.Stato);
-        Sotto = !string.IsNullOrWhiteSpace(voce.Messaggio) && voce.Stato is not (StatoDownload.InCorso or StatoDownload.Completato)
-            ? Tradotto(voce.Messaggio)
-            : Collegamenti.Host(voce.Url);
+        Sotto = string.IsNullOrWhiteSpace(voce.Messaggio) || inCorso ? Collegamenti.Host(voce.Url)
+            // L'avviso intero non ci sta, e tagliato direbbe il contrario: «e' stata controllata...».
+            : voce.Stato == StatoDownload.Completato ? T("Finito, ma da controllare: vedi i dettagli.")
+            : Tradotto(voce.Messaggio);
         Dimensione = voce.Dimensione is null && voce.Scaricati > 0 ? Formato.Dimensione(voce.Scaricati) : Formato.Dimensione(voce.Dimensione);
         Percentuale = Formato.Percentuale(voce);
         Quota = Formato.Quota(voce) ?? double.NaN;

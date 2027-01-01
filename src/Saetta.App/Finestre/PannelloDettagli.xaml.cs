@@ -62,10 +62,11 @@ public partial class PannelloDettagli : UserControl
 
         Rinnova.Visibility = finito ? Visibility.Collapsed : Visibility.Visible;
         Rinnova.SetResourceReference(StyleProperty, v.Stato == StatoDownload.LinkScaduto ? "PulsantePiccoloPrimario" : "PulsantePiccolo");
-        Ricomincia.Visibility = v.Stato is StatoDownload.FileCambiato or StatoDownload.Errore ? Visibility.Visible : Visibility.Collapsed;
         AggiungiFonte.IsEnabled = !finito;
 
         var spiegazione = Spiega(v);
+        // Finito ma con un avviso: se il file non va bene si riscarica da qui.
+        Ricomincia.Visibility = v.Stato is StatoDownload.FileCambiato or StatoDownload.Errore || finito && spiegazione.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Riquadro.Visibility = spiegazione.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         Spiegazione.Text = spiegazione;
         AggiornaLegenda();
@@ -74,10 +75,11 @@ public partial class PannelloDettagli : UserControl
         SuFonteScelta(null, null);
     }
 
-    /// <summary>Che cosa e' successo e che cosa puo' fare l'utente, per gli stati che aspettano una sua scelta.</summary>
+    /// <summary>Che cosa e' successo e che cosa puo' fare l'utente, per gli stati che aspettano una sua scelta e per i file finiti ma da controllare.</summary>
     private static string Spiega(VoceDownload v)
     {
         var messaggio = string.IsNullOrWhiteSpace(v.Messaggio) ? null : Messaggio(v.Messaggio);
+        if (v.Stato == StatoDownload.Completato) return messaggio ?? "";
         var (prima, poi) = v.Stato switch
         {
             StatoDownload.LinkScaduto => (T("Il sito non accetta più questo indirizzo."), T("Premi «Rinnova link» per continuare da dove eri, oppure aggiungi un mirror.")),

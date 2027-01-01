@@ -76,7 +76,7 @@ Regole comuni, controllate prima di leggere il corpo:
 
 | Percorso | Token | Richiesta | Risposta |
 |---|---|---|---|
-| `/v1/stato` | facoltativo | `{}` | `{"app":"Saetta","nome":"<Marchio.Nome>","versione":"1.3.0","collegato":true}`; `app` è fisso, `nome` è quello da mostrare |
+| `/v1/stato` | facoltativo | `{}` | `{"app":"Saetta","nome":"<Marchio.Nome>","versione":"1.3.1","collegato":true}`; `app` è fisso, `nome` è quello da mostrare |
 | `/v1/abbina` | no | `{"nome":"Chrome","codice":"123456"}` | `200 {"token":"..."}` se l'utente accetta, altrimenti `403`. Attesa fino a 60 s, una richiesta alla volta (`429`). |
 | `/v1/scarica` | `Authorization: Bearer <token>` | vedi sotto | `{"accettato":true}` o `{"accettato":false}`; `401` se il token non vale più |
 
@@ -140,12 +140,12 @@ Si toccano solo i nomi scritti in `file-installati.txt`. `dati` non può farne p
 
 ## Memoria
 
-Vicino all'orologio il programma deve pesare poco: circa 20 MB privati se non si apre mai la finestra, sotto i 40 dopo l'uso.
+Vicino all'orologio il programma deve pesare poco: circa 20 MB privati se non si apre mai la finestra, sotto i 40 dopo l'uso. La RAM occupata davvero (il working set) sta tra 10 e 25 MB.
 
 - **Le finestre le disegna il processore** (`RenderMode.SoftwareOnly`, deciso in `App` prima di ogni finestra). La scheda grafica costa circa 60 MB che Windows non restituisce fino alla chiusura del programma, e durante un download il processore lavora lo stesso. Si può accendere nelle impostazioni (`UsaSchedaGrafica`).
 - **`Regia.Finestra` è `null` quando la finestra è chiusa.** Si crea in `MostraFinestra()` e si distrugge alla chiusura: chi vive più a lungo di lei non deve tenerne un riferimento o un evento. Filtro, selezione e colonne passano da `FinestraPrincipale.Aspetto`. Le finestre legate a lei, come un rinnovo in attesa, si staccano prima e restano aperte.
 - **Ridotta a icona la finestra vale come chiusa:** l'elenco si aggiorna una volta al secondo invece di sette, e appena si riapre fa subito un passaggio.
-- **`Riposo`** restituisce la memoria a Windows una volta sola, dopo 30 secondi senza download al lavoro e senza finestre sullo schermo. Mai mentre arrivano dati. Un download `InAttesa` non conta come al lavoro: in un'attesa lunga la memoria si restituisce una volta, non a ogni tentativo.
+- **`Riposo`** restituisce la memoria a Windows una volta sola, dopo 30 secondi senza download al lavoro e senza finestre sullo schermo. Mai mentre arrivano dati. Un download `InAttesa` non conta come al lavoro: in un'attesa lunga la memoria si restituisce una volta, non a ogni tentativo. Dopo la raccolta lascia andare anche le pagine ferme (`EmptyWorkingSet`), quasi tutte librerie di .NET e WPF: il working set scende da circa 117 a 11 MB, la memoria privata no. Se intanto un download è ripartito, non le tocca.
 - **I buffer di rete** stanno in una riserva comune ai download attivi (`Nucleo.PrendiBuffer`), che sparisce con l'ultimo di loro.
 
 ## Compilazione

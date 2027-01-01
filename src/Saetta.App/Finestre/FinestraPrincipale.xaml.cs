@@ -296,6 +296,9 @@ public partial class FinestraPrincipale : FinestraBase
     {
         base.OnSourceInitialized(e);
         _regia.StatoInterfaccia.Ripristina(this);
+#if FINTO
+        if (Prove.InProva) Prove.Nascondi(this); // Ripristina l'ha appena messa al centro dello schermo.
+#endif
     }
 
     /// <summary>L'elenco riprende prima che la finestra si ridisegni; cio' che non passa da lui, come i dettagli, si riscrive qui.</summary>
