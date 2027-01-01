@@ -45,16 +45,16 @@ public partial class PannelloDettagli : UserControl
         var finito = v.Stato == StatoDownload.Completato;
 
         Scaricati.Text = finito ? Formato.Dimensione(v.Dimensione ?? v.Scaricati)
-            : v.Dimensione is null ? $"{Formato.Dimensione(v.Scaricati)}, totale sconosciuto"
-            : $"{Formato.Dimensione(v.Scaricati)} di {Formato.Dimensione(v.Dimensione)}, {Formato.Percentuale(v)}";
-        Connessioni.Text = finito ? "Nessuna, download finito"
-            : v.ConnessioniAttive > 0 ? $"{v.ConnessioniAttive} al lavoro su {v.ConnessioniRichieste}"
-            : $"Nessuna al lavoro, {v.ConnessioniRichieste} previste";
+            : v.Dimensione is null ? T($"{Formato.Dimensione(v.Scaricati)}, totale sconosciuto")
+            : T($"{Formato.Dimensione(v.Scaricati)} di {Formato.Dimensione(v.Dimensione)}, {Formato.Percentuale(v)}");
+        Connessioni.Text = finito ? T("Nessuna, download finito")
+            : v.ConnessioniAttive > 0 ? T($"{v.ConnessioniAttive} al lavoro su {v.ConnessioniRichieste}")
+            : T($"Nessuna al lavoro, {v.ConnessioniRichieste} previste");
         Ripresa.Text = v.Riprendibile switch
         {
-            true => "Possibile da dove si è fermato",
-            false => "Il server non la permette",
-            _ => "Lo saprò dalla prima risposta",
+            true => T("Possibile da dove si è fermato"),
+            false => T("Il server non la permette"),
+            _ => T("Lo saprò dalla prima risposta"),
         };
         Limite.Text = Formato.Limite(v.LimiteBytesAlSecondo);
         Percorso.Text = v.Cartella;
@@ -77,15 +77,18 @@ public partial class PannelloDettagli : UserControl
     /// <summary>Che cosa e' successo e che cosa puo' fare l'utente, per gli stati che aspettano una sua scelta.</summary>
     private static string Spiega(VoceDownload v)
     {
-        var salvi = v.Scaricati > 0 ? $" I {Formato.Dimensione(v.Scaricati)} già scaricati restano su disco." : "";
-        return v.Stato switch
+        var messaggio = string.IsNullOrWhiteSpace(v.Messaggio) ? null : Messaggio(v.Messaggio);
+        var (prima, poi) = v.Stato switch
         {
-            StatoDownload.LinkScaduto => $"Il sito non accetta più questo indirizzo.{salvi} Premi «Rinnova link» per continuare da dove eri, oppure aggiungi un mirror.",
-            StatoDownload.FileCambiato => $"Il file sul server non è più quello iniziato, forse è uscita una versione nuova.{salvi} «Rinnova link» cerca il file originale a un altro indirizzo; «Ricomincia» scarica la versione nuova da zero.",
-            StatoDownload.Errore => $"{(string.IsNullOrWhiteSpace(v.Messaggio) ? "Qualcosa non ha funzionato." : v.Messaggio)}{salvi} Premi «Avvia» per riprovare.",
-            StatoDownload.InAttesa => $"{(string.IsNullOrWhiteSpace(v.Messaggio) ? "Il server non risponde." : v.Messaggio)} Riprovo da solo, non serve fare nulla.",
-            _ => "",
+            StatoDownload.LinkScaduto => (T("Il sito non accetta più questo indirizzo."), T("Premi «Rinnova link» per continuare da dove eri, oppure aggiungi un mirror.")),
+            StatoDownload.FileCambiato => (T("Il file sul server non è più quello iniziato, forse è uscita una versione nuova."), T("«Rinnova link» cerca il file originale a un altro indirizzo; «Ricomincia» scarica la versione nuova da zero.")),
+            StatoDownload.Errore => (messaggio ?? T("Qualcosa non ha funzionato."), T("Premi «Avvia» per riprovare.")),
+            StatoDownload.InAttesa => (messaggio ?? T("Il server non risponde."), T("Riprovo da solo, non serve fare nulla.")),
+            _ => ("", ""),
         };
+        return prima.Length == 0 ? ""
+            : v.Scaricati > 0 && v.Stato != StatoDownload.InAttesa ? $"{prima} {T($"I {Formato.Dimensione(v.Scaricati)} già scaricati restano su disco.")} {poi}"
+            : $"{prima} {poi}";
     }
 
     private void SuRinnova(object _, RoutedEventArgs e) { if (_voce is not null) Regia?.ApriRinnovo(_voce); }

@@ -28,7 +28,7 @@ public partial class FinestraSpecchi : FinestraBase
         var link = Collegamenti.Leggi(Indirizzi.Text).Link;
         Indirizzi.IsEnabled = Aggiungi.IsEnabled = false;
         Attesa.Visibility = Visibility.Visible;
-        Annuncia(Esito, link.Count == 1 ? $"Controllo {Collegamenti.Host(link[0])}…" : $"Controllo {link.Count} siti…");
+        Annuncia(Esito, link.Count == 1 ? T($"Controllo {Collegamenti.Host(link[0])}…") : T($"Controllo {link.Count} siti…"));
         var esiti = await Task.WhenAll(link.Select(async Task<(string Link, bool Va, string Testo)> (l) =>
         {
             try
@@ -52,10 +52,10 @@ public partial class FinestraSpecchi : FinestraBase
         var host = Collegamenti.Host(f.Url);
         return f.Stato switch
         {
-            StatoFonte.Pronta => $"{host}: stesso file, aggiunto.",
-            StatoFonte.DaVerificare => $"{host}: aggiunto, lo controllo appena possibile.",
-            StatoFonte.FileDiverso => $"{host}: il file è diverso, non lo uso.",
-            _ => $"{host}: non risponde o non permette di scaricare a pezzi.",
-        } + (string.IsNullOrWhiteSpace(f.Messaggio) ? "" : $" {f.Messaggio}");
+            StatoFonte.Pronta => T($"{host}: stesso file, aggiunto."),
+            StatoFonte.DaVerificare => T($"{host}: aggiunto, lo controllo appena possibile."),
+            StatoFonte.FileDiverso => T($"{host}: il file è diverso, non lo uso."),
+            _ => T($"{host}: non risponde o non permette di scaricare a pezzi."),
+        } + (string.IsNullOrWhiteSpace(f.Messaggio) ? "" : $" {Messaggio(f.Messaggio)}");
     }
 }

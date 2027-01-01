@@ -38,8 +38,13 @@ public sealed class VoceVista : INotifyPropertyChanged
 
     public bool InMoto => Stato is StatoDownload.InCoda or StatoDownload.Connessione or StatoDownload.InCorso or StatoDownload.InAttesa or StatoDownload.Verifica;
     public bool DaSistemare => EDaSistemare(Stato);
+    /// <summary>Arrivano byte o si controlla il file: niente altro deve disturbare.</summary>
+    public bool Trasferisce => Stato is StatoDownload.InCorso or StatoDownload.Verifica;
     public bool Finito => Stato == StatoDownload.Completato;
     public bool Avviabile => Stato is StatoDownload.InPausa or StatoDownload.Errore;
+
+    /// <summary>Stati tra cui gira un download che riprova da solo: passare dall'uno all'altro non vuol dire che qualcosa si muove.</summary>
+    public static bool ETentativo(StatoDownload stato) => stato is StatoDownload.InAttesa or StatoDownload.Connessione or StatoDownload.InCoda;
 
     public static bool EDaSistemare(StatoDownload stato) => stato is StatoDownload.LinkScaduto or StatoDownload.FileCambiato or StatoDownload.Errore;
 
@@ -50,17 +55,33 @@ public sealed class VoceVista : INotifyPropertyChanged
         Nome = voce.NomeFile;
         StatoTesto = Formato.Stato(voce.Stato);
         Sotto = !string.IsNullOrWhiteSpace(voce.Messaggio) && voce.Stato is not (StatoDownload.InCorso or StatoDownload.Completato)
-            ? voce.Messaggio
+            ? Tradotto(voce.Messaggio)
             : Collegamenti.Host(voce.Url);
         Dimensione = voce.Dimensione is null && voce.Scaricati > 0 ? Formato.Dimensione(voce.Scaricati) : Formato.Dimensione(voce.Dimensione);
         Percentuale = Formato.Percentuale(voce);
         Quota = Formato.Quota(voce) ?? double.NaN;
         Velocita = inCorso ? Formato.Velocita(voce.Velocita) : "";
         Residuo = inCorso ? Formato.Tempo(voce.TempoResiduo) : "";
-        Connessioni = inCorso ? voce.ConnessioniAttive.ToString(Formato.Italiano) : "";
+        Connessioni = inCorso ? voce.ConnessioniAttive.ToString(Lingua.Cultura) : "";
         Descrizione = string.Join(", ", new[] { Nome, StatoTesto, Percentuale }.Where(t => t.Length > 0));
         // Per ultimo: e' la proprieta' su cui si basano filtro e pulsanti, che cosi' trovano il resto gia' aggiornato.
         Stato = voce.Stato;
+    }
+
+    private (string Italiano, string Mostrato) _messaggio = ("", "");
+
+    /// <summary>Il messaggio resta uguale per molti passaggi: si traduce una volta sola.</summary>
+    private string Tradotto(string messaggio)
+    {
+        if (!ReferenceEquals(_messaggio.Italiano, messaggio)) _messaggio = (messaggio, Messaggio(messaggio));
+        return _messaggio.Mostrato;
+    }
+
+    /// <summary>Dopo un cambio di lingua.</summary>
+    public void Rileggi()
+    {
+        _messaggio = ("", "");
+        Aggiorna(Voce);
     }
 
     private void Metti<T>(ref T campo, T valore, [CallerMemberName] string? nome = null)

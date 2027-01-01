@@ -2,27 +2,27 @@
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:l="clr-namespace:Saetta.App"
-                Title="Aggiungi download" Width="640" SizeToContent="Height" ResizeMode="CanMinimize">
+                Title="{l:T 'Aggiungi download'}" Width="640" SizeToContent="Height" ResizeMode="CanMinimize">
   <DockPanel Margin="22,18,22,18">
     <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" LastChildFill="False">
       <TextBlock x:Name="InCoda" Style="{StaticResource Nota}" VerticalAlignment="Center" Visibility="Collapsed" />
-      <Button DockPanel.Dock="Right" Content="Annulla" IsCancel="True" MinWidth="88" Click="SuAnnulla" />
-      <Button DockPanel.Dock="Right" x:Name="InPausa" Content="Aggiungi in _pausa" Margin="0,0,8,0" Click="SuInPausa" />
-      <Button DockPanel.Dock="Right" x:Name="Scarica" Content="_Scarica" Style="{StaticResource PulsantePrimario}" IsDefault="True" MinWidth="104" Margin="0,0,8,0" Click="SuScarica" />
+      <Button DockPanel.Dock="Right" Content="{l:T 'Annulla'}" IsCancel="True" MinWidth="88" Click="SuAnnulla" />
+      <Button DockPanel.Dock="Right" x:Name="InPausa" Content="{l:T 'Aggiungi in _pausa'}" Margin="0,0,8,0" Click="SuInPausa" />
+      <Button DockPanel.Dock="Right" x:Name="Scarica" Content="{l:T '_Scarica'}" Style="{StaticResource PulsantePrimario}" IsDefault="True" MinWidth="104" Margin="0,0,8,0" Click="SuScarica" />
     </DockPanel>
     <TextBlock x:Name="Esito" DockPanel.Dock="Bottom" Style="{StaticResource Corpo}" Margin="0,12,0,0" Visibility="Collapsed" />
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-14,0" Padding="0,0,14,0">
       <StackPanel>
-        <Label Style="{StaticResource Etichetta}" Content="In_dirizzo" Target="{Binding ElementName=Indirizzo}" />
+        <Label Style="{StaticResource Etichetta}" Content="{l:T 'In_dirizzo'}" Target="{Binding ElementName=Indirizzo}" />
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <TextBox x:Name="Indirizzo" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="56" MaxHeight="124" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                   l:Extra.Segnaposto="Incolla qui un link. Più link: uno per riga." TextChanged="SuIndirizzo" PreviewKeyDown="SuTastoIndirizzo" />
-          <Button x:Name="Interroga" Grid.Column="1" Content="Interr_oga" VerticalAlignment="Top" Margin="8,0,0,0" ToolTip="Chiede al server nome, dimensione e se si può riprendere, senza scaricare" Click="SuInterroga" />
+                   l:Extra.Segnaposto="{l:T 'Incolla qui un link. Più link: uno per riga.'}" TextChanged="SuIndirizzo" PreviewKeyDown="SuTastoIndirizzo" />
+          <Button x:Name="Interroga" Grid.Column="1" Content="{l:T 'Interr_oga'}" VerticalAlignment="Top" Margin="8,0,0,0" ToolTip="{l:T 'Chiede al server nome, dimensione e se si può riprendere, senza scaricare'}" Click="SuInterroga" />
         </Grid>
         <TextBlock x:Name="Conteggio" Style="{StaticResource Nota}" Margin="0,5,0,0" />
 
@@ -39,12 +39,12 @@
         </Border>
 
         <StackPanel x:Name="Risposta" Margin="0,10,0,0" Visibility="Collapsed">
-          <ProgressBar x:Name="Attesa" Margin="0,0,0,8" Visibility="Collapsed" AutomationProperties.Name="In attesa della risposta" />
+          <ProgressBar x:Name="Attesa" Margin="0,0,0,8" Visibility="Collapsed" AutomationProperties.Name="{l:T 'In attesa della risposta'}" />
           <TextBlock x:Name="RispostaTesto" Style="{StaticResource Corpo}" />
         </StackPanel>
 
         <TabControl x:Name="Schede" Margin="0,14,0,0">
-          <TabItem Header="G_enerale">
+          <TabItem Header="{l:T 'G_enerale'}">
             <Grid MinHeight="222">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MinWidth="112" />
@@ -54,22 +54,22 @@
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
-              <Label Grid.Row="0" Style="{StaticResource Etichetta}" Content="_Cartella" Target="{Binding ElementName=Cartella}" Margin="0,0,16,0" />
-              <ComboBox Grid.Row="0" Grid.Column="1" x:Name="Cartella" IsEditable="True" AutomationProperties.Name="Cartella" />
-              <Button Grid.Row="0" Grid.Column="2" Content="S_foglia…" Margin="8,0,0,0" Click="SuSfoglia" />
+              <Label Grid.Row="0" Style="{StaticResource Etichetta}" Content="{l:T '_Cartella'}" Target="{Binding ElementName=Cartella}" Margin="0,0,16,0" />
+              <ComboBox Grid.Row="0" Grid.Column="1" x:Name="Cartella" IsEditable="True" AutomationProperties.Name="{l:T 'Cartella'}" />
+              <Button Grid.Row="0" Grid.Column="2" Content="{l:T 'S_foglia…'}" Margin="8,0,0,0" Click="SuSfoglia" />
               <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Spazio" Style="{StaticResource Nota}" Margin="0,5,0,10" MinHeight="17.5" />
-              <Label Grid.Row="2" Style="{StaticResource Etichetta}" Content="_Nome" Target="{Binding ElementName=Nome}" Margin="0,0,16,10" />
-              <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Nome" Margin="0,0,0,10" l:Extra.Segnaposto="Lo decide il server" TextChanged="SuNome" />
-              <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="Connessio_ni" Target="{Binding ElementName=Connessioni}" Margin="0,0,16,0" />
+              <Label Grid.Row="2" Style="{StaticResource Etichetta}" Content="{l:T '_Nome'}" Target="{Binding ElementName=Nome}" Margin="0,0,16,10" />
+              <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Nome" Margin="0,0,0,10" l:Extra.Segnaposto="{l:T 'Lo decide il server'}" TextChanged="SuNome" />
+              <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="{l:T 'Connessio_ni'}" Target="{Binding ElementName=Connessioni}" Margin="0,0,16,0" />
               <DockPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" LastChildFill="False">
-                <ComboBox x:Name="Connessioni" IsEditable="True" Width="92" AutomationProperties.Name="Connessioni, da 1 a 256" />
-                <ComboBox x:Name="Limite" DockPanel.Dock="Right" IsEditable="True" Width="168" AutomationProperties.Name="Limite di velocità" />
-                <Label DockPanel.Dock="Right" Style="{StaticResource Etichetta}" Content="_Limite di velocità" Target="{Binding ElementName=Limite}" Margin="0,0,12,0" />
+                <ComboBox x:Name="Connessioni" IsEditable="True" Width="92" AutomationProperties.Name="{l:T 'Connessioni, da 1 a 256'}" />
+                <ComboBox x:Name="Limite" DockPanel.Dock="Right" IsEditable="True" Width="168" AutomationProperties.Name="{l:T 'Limite di velocità'}" />
+                <Label DockPanel.Dock="Right" Style="{StaticResource Etichetta}" Content="{l:T '_Limite di velocità'}" Target="{Binding ElementName=Limite}" Margin="0,0,12,0" />
               </DockPanel>
               <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="NotaConnessioni" Style="{StaticResource Nota}" Margin="0,6,0,0" />
             </Grid>
           </TabItem>
-          <TabItem Header="Specchi (_mirror)">
+          <TabItem Header="{l:T 'Specchi (_mirror)'}">
             <Grid MinHeight="222">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -78,11 +78,11 @@
               </Grid.RowDefinitions>
               <TextBlock x:Name="SpecchiSpiegazione" Style="{StaticResource Corpo}" Margin="0,0,0,8" />
               <TextBox Grid.Row="1" x:Name="Specchi" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="96" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                       l:Extra.Segnaposto="Un indirizzo per riga" AutomationProperties.Name="Indirizzi dei mirror, uno per riga" TextChanged="SuSpecchi" />
+                       l:Extra.Segnaposto="{l:T 'Un indirizzo per riga'}" AutomationProperties.Name="{l:T 'Indirizzi dei mirror, uno per riga'}" TextChanged="SuSpecchi" />
               <TextBlock Grid.Row="2" x:Name="SpecchiConteggio" Style="{StaticResource Nota}" Margin="0,6,0,0" />
             </Grid>
           </TabItem>
-          <TabItem Header="A_vanzate">
+          <TabItem Header="{l:T 'A_vanzate'}">
             <l:PannelloAvanzate x:Name="Avanzate" MinHeight="222" />
           </TabItem>
         </TabControl>

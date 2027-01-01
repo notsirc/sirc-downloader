@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Shell;
 using Saetta.Contratti;
 
 namespace Saetta.App;
@@ -56,28 +57,64 @@ public partial class FinestraPrincipale : FinestraBase
 
     private void SuAggiornato()
     {
-        TestoFiltro(FiltroTutti, "Tutti", Filtro.Tutti);
-        TestoFiltro(FiltroInCorso, "In corso", Filtro.InCorso);
-        TestoFiltro(FiltroCompletati, "Completati", Filtro.Completati);
-        TestoFiltro(FiltroDaSistemare, "Da sistemare", Filtro.DaSistemare);
+        AggiornaBarra();
+        if (WindowState == WindowState.Minimized) return; // Il resto si riscrive al ripristino.
+        TestoFiltro(FiltroTutti, T("Tutti"), Filtro.Tutti);
+        TestoFiltro(FiltroInCorso, T("In corso"), Filtro.InCorso);
+        TestoFiltro(FiltroCompletati, T("Completati"), Filtro.Completati);
+        TestoFiltro(FiltroDaSistemare, T("Da sistemare"), Filtro.DaSistemare);
 
         var attivi = _elenco.Quanti(StatoDownload.InCorso);
         Velocita.Text = Formato.Velocita(_elenco.VelocitaTotale);
         var parti = new List<string>();
-        if (attivi > 0) parti.Add($"{attivi} al lavoro");
-        if (_elenco.Quanti(StatoDownload.InCoda) is > 0 and var coda) parti.Add($"{coda} in coda");
-        if (_elenco.Quanti(StatoDownload.InPausa) is > 0 and var pausa) parti.Add($"{pausa} in pausa");
-        if (_elenco.Quanti(Filtro.DaSistemare) is > 0 and var sistemare) parti.Add($"{sistemare} da sistemare");
-        Riepilogo.Text = _regia.ProblemaPonte ?? (parti.Count > 0 ? string.Join(", ", parti) : "Nessun download attivo");
+        if (attivi > 0) parti.Add(T($"{attivi} al lavoro"));
+        if (_elenco.Quanti(StatoDownload.InCoda) is > 0 and var coda) parti.Add(T($"{coda} in coda"));
+        if (_elenco.Quanti(StatoDownload.InPausa) is > 0 and var pausa) parti.Add(T($"{pausa} in pausa"));
+        if (_elenco.Quanti(Filtro.DaSistemare) is > 0 and var sistemare) parti.Add(T($"{sistemare} da sistemare"));
+        Riepilogo.Text = _regia.ProblemaPonte ?? (parti.Count > 0 ? string.Join(", ", parti) : T("Nessun download attivo"));
         var limite = _regia.Impostazioni.LimiteBytesAlSecondo;
-        LimiteTotale.Content = limite > 0 ? $"Limite totale: {Formato.Velocita(limite)}" : "Nessun limite totale";
+        LimiteTotale.Content = limite > 0 ? T($"Limite globale: {Formato.Velocita(limite)}") : T("Nessun limite globale");
 
         AggiornaVuoto();
         AggiornaPulsanti();
         Dettagli.Aggiorna();
     }
 
-    /// <summary>Per i cambi che non arrivano dal motore, come il limite totale.</summary>
+    private void AggiornaBarra()
+    {
+        var (stato, quota) = Avanzamento(_elenco.Voci, _regia.ServeUtente);
+        // Si crea alla prima occorrenza: a programma fermo non deve costare nulla.
+        if (TaskbarItemInfo is null && stato == TaskbarItemProgressState.None) return;
+        var barra = TaskbarItemInfo ??= new TaskbarItemInfo();
+        if (barra.ProgressState != stato) barra.ProgressState = stato;
+        if (barra.ProgressValue != quota) barra.ProgressValue = quota;
+    }
+
+    /// <summary>
+    /// Che cosa mostra l'icona nella barra delle applicazioni: quanto manca a tutti i download al lavoro, rosso se uno ha bisogno dell'utente.
+    /// La quota va a passi di un centesimo: Windows non ridisegna l'icona a ogni passaggio.
+    /// </summary>
+    public static (TaskbarItemProgressState Stato, double Quota) Avanzamento(IEnumerable<VoceVista> voci, bool serveUtente)
+    {
+        var alLavoro = voci.Where(v => v.InMoto).ToList();
+        var noti = alLavoro.Where(v => v.Voce.Dimensione is > 0).ToList();
+        double totale = noti.Sum(v => v.Voce.Dimensione!.Value), fatti = noti.Sum(v => Math.Min(v.Voce.Scaricati, v.Voce.Dimensione!.Value));
+        var quota = totale > 0 ? Math.Floor(fatti / totale * 100) / 100 : 0;
+        return serveUtente ? (TaskbarItemProgressState.Error, totale > 0 ? Math.Max(quota, 0.05) : 1) // A zero il rosso non si vedrebbe.
+            : alLavoro.Count == 0 ? (TaskbarItemProgressState.None, 0)
+            : totale > 0 ? (TaskbarItemProgressState.Normal, quota)
+            : (TaskbarItemProgressState.Indeterminate, 0);
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (!_regia.ServeUtente) return;
+        _regia.Visto();
+        AggiornaBarra();
+    }
+
+    /// <summary>Per i cambi che non arrivano dal motore, come il limite globale.</summary>
     public void Riepiloga() => SuAggiornato();
 
     private void TestoFiltro(RadioButton filtro, string nome, Filtro quale)
@@ -93,10 +130,10 @@ public partial class FinestraPrincipale : FinestraBase
         if (!vuoto) return;
         (VuotoTitolo.Text, VuotoTesto.Text) = _elenco.Filtro switch
         {
-            Filtro.InCorso => ("Nessun download in corso", "Qui trovi quelli attivi, in coda e in pausa."),
-            Filtro.Completati => ("Ancora nessun file completato", "I download finiti restano elencati qui finché non li togli."),
-            Filtro.DaSistemare => ("Niente da sistemare", "Qui compaiono i download con il link scaduto o con un errore."),
-            _ => ("Nessun download", "Trascina qui un link, oppure copialo e premi Ctrl+V."),
+            Filtro.InCorso => (T("Nessun download in corso"), T("Qui trovi quelli attivi, in coda e in pausa.")),
+            Filtro.Completati => (T("Ancora nessun file completato"), T("I download finiti restano elencati qui finché non li togli.")),
+            Filtro.DaSistemare => (T("Niente da sistemare"), T("Qui compaiono i download con il link scaduto o con un errore.")),
+            _ => (T("Nessun download"), T("Trascina qui un link, oppure copialo e premi Ctrl+V.")),
         };
     }
 
@@ -221,7 +258,7 @@ public partial class FinestraPrincipale : FinestraBase
     {
         var link = Appunti.Link();
         if (link.Count > 0) _regia.ApriAggiungi(link);
-        else _regia.ApriAggiungi(avviso: "Negli appunti non c'è un link http o https. Copialo dal browser e riprova.");
+        else _regia.ApriAggiungi(avviso: T("Negli appunti non c'è un link http o https. Copialo dal browser e riprova."));
     }
 
     // ---- Trascinamento ----
@@ -259,6 +296,15 @@ public partial class FinestraPrincipale : FinestraBase
     {
         base.OnSourceInitialized(e);
         _regia.StatoInterfaccia.Ripristina(this);
+    }
+
+    /// <summary>L'elenco riprende prima che la finestra si ridisegni; cio' che non passa da lui, come i dettagli, si riscrive qui.</summary>
+    protected override void OnStateChanged(EventArgs e)
+    {
+        var ridotta = WindowState == WindowState.Minimized;
+        _regia.SuRiduzione(ridotta);
+        if (!ridotta) SuAggiornato();
+        base.OnStateChanged(e);
     }
 
     /// <summary>Chiude davvero, senza passare dall'area di notifica.</summary>

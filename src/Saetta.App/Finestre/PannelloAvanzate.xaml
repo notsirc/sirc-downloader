@@ -11,14 +11,14 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
-    <Label Grid.Row="0" Style="{StaticResource Etichetta}" Content="Re_ferer" Target="{Binding ElementName=Referer}" Margin="0,0,16,8" />
-    <TextBox Grid.Row="0" Grid.Column="1" x:Name="Referer" Margin="0,0,0,8" l:Extra.Segnaposto="La pagina da cui parte il download" />
-    <Label Grid.Row="1" Style="{StaticResource Etichetta}" Content="_User agent" Target="{Binding ElementName=UserAgent}" Margin="0,0,16,8" />
-    <TextBox Grid.Row="1" Grid.Column="1" x:Name="UserAgent" Margin="0,0,0,8" l:Extra.Segnaposto="Vuoto va bene quasi sempre" />
-    <Label Grid.Row="2" Style="{StaticResource Etichetta}" Content="Coo_kie" Target="{Binding ElementName=Cookie}" Margin="0,0,16,8" />
-    <TextBox Grid.Row="2" Grid.Column="1" x:Name="Cookie" Margin="0,0,0,8" l:Extra.Segnaposto="nome=valore; altro=valore" />
-    <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="Impron_ta attesa" Target="{Binding ElementName=Impronta}" Margin="0,0,16,4" />
-    <TextBox Grid.Row="3" Grid.Column="1" x:Name="Impronta" Margin="0,0,0,4" l:Extra.Segnaposto="MD5, SHA-1, SHA-256 o SHA-512 pubblicata dal sito" TextChanged="SuImpronta" />
+    <Label Grid.Row="0" Style="{StaticResource Etichetta}" Content="{l:T 'Re_ferer'}" Target="{Binding ElementName=Referer}" Margin="0,0,16,8" />
+    <TextBox Grid.Row="0" Grid.Column="1" x:Name="Referer" Margin="0,0,0,8" l:Extra.Segnaposto="{l:T 'La pagina da cui parte il download'}" />
+    <Label Grid.Row="1" Style="{StaticResource Etichetta}" Content="{l:T '_User agent'}" Target="{Binding ElementName=UserAgent}" Margin="0,0,16,8" />
+    <TextBox Grid.Row="1" Grid.Column="1" x:Name="UserAgent" Margin="0,0,0,8" l:Extra.Segnaposto="{l:T 'Vuoto va bene quasi sempre'}" />
+    <Label Grid.Row="2" Style="{StaticResource Etichetta}" Content="{l:T 'Coo_kie'}" Target="{Binding ElementName=Cookie}" Margin="0,0,16,8" />
+    <TextBox Grid.Row="2" Grid.Column="1" x:Name="Cookie" Margin="0,0,0,8" l:Extra.Segnaposto="{l:T 'nome=valore; altro=valore'}" />
+    <Label Grid.Row="3" Style="{StaticResource Etichetta}" Content="{l:T 'Impron_ta attesa'}" Target="{Binding ElementName=Impronta}" Margin="0,0,16,4" />
+    <TextBox Grid.Row="3" Grid.Column="1" x:Name="Impronta" Margin="0,0,0,4" l:Extra.Segnaposto="{l:T 'MD5, SHA-1, SHA-256 o SHA-512 pubblicata dal sito'}" TextChanged="SuImpronta" />
     <TextBlock Grid.Row="4" Grid.Column="1" x:Name="Nota" Style="{StaticResource Nota}" />
   </Grid>
 </UserControl>

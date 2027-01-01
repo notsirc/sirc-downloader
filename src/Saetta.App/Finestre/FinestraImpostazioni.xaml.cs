@@ -12,7 +12,11 @@ public partial class FinestraImpostazioni : FinestraBase
     private readonly Regia _regia;
     private readonly bool _avvioPrima;
 
-    public FinestraImpostazioni(Regia regia)
+    /// <summary>Nell'ordine dell'elenco a discesa.</summary>
+    private static readonly string[] Lingue = ["Sistema", "Italiano", "English"];
+
+    /// <param name="haBatteria">null = lo si chiede a Windows.</param>
+    public FinestraImpostazioni(Regia regia, bool? haBatteria = null)
     {
         _regia = regia;
         InitializeComponent();
@@ -24,7 +28,7 @@ public partial class FinestraImpostazioni : FinestraBase
         Connessioni.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => CampiComuni.NotaConnessioni(NotaConnessioni, Connessioni)));
         CampiComuni.NotaConnessioni(NotaConnessioni, Connessioni);
         Contemporanei.ItemsSource = new[] { "1", "2", "3", "5", "8" };
-        Contemporanei.Text = i.DownloadContemporanei.ToString(Formato.Italiano);
+        Contemporanei.Text = i.DownloadContemporanei.ToString(Lingua.Cultura);
         CampiComuni.Limiti(Limite, i.LimiteBytesAlSecondo);
         CercaSpecchi.IsChecked = i.CercaSpecchi;
 
@@ -37,6 +41,17 @@ public partial class FinestraImpostazioni : FinestraBase
         AvvioWindows.IsChecked = _avvioPrima = Sistema.AvvioConWindows();
         (i.Tema switch { "Chiaro" => TemaChiaro, "Scuro" => TemaScuro, _ => TemaSistema }).IsChecked = true;
         SchedaGrafica.IsChecked = i.UsaSchedaGrafica;
+        var stato = regia.StatoInterfaccia;
+        ScegliLingua.SelectedIndex = Math.Max(0, Array.IndexOf(Lingue, stato.Lingua));
+
+        TieniSveglio.IsChecked = stato.TieniSveglio;
+        ABatteria.IsChecked = stato.SveglioABatteria;
+        InAttesa.IsChecked = stato.SveglioInAttesa;
+        if (!(haBatteria ?? Veglia.Alimentazione().HaBatteria))
+        {
+            ABatteria.IsEnabled = false;
+            NotaBatteria.Text = T("Questo PC non ha una batteria.");
+        }
         Versione.Text = $"{Marchio.Nome} {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
     }
 
@@ -45,14 +60,14 @@ public partial class FinestraImpostazioni : FinestraBase
         var collegati = _regia.Ponte.Collegati();
         Browser.ItemsSource = collegati;
         StatoPonte.Text = _regia.ProblemaPonte
-            ?? (collegati.Count == 0 ? $"Nessuno. Installa l'estensione nel browser e premi «Collega»: {Marchio.Nome} ti chiederà conferma." : "Solo questi browser possono mandare download.");
+            ?? (collegati.Count == 0 ? T($"Nessuno. Installa l'estensione nel browser e premi «Collega»: {Marchio.Nome} ti chiederà conferma.") : T("Solo questi browser possono mandare download."));
     }
 
     private async void SuScollega(object mittente, RoutedEventArgs e)
     {
         var id = (string)((Button)mittente).Tag;
-        var nome = _regia.Ponte.Collegati().FirstOrDefault(b => b.Id == id)?.Nome ?? "il browser";
-        if (Dialogo.Chiedi(this, $"Scollegare {nome}?", "Non potrà più mandare download finché non lo colleghi di nuovo.", ["Scollega", "Annulla"]).Scelta != 0) return;
+        var nome = _regia.Ponte.Collegati().FirstOrDefault(b => b.Id == id)?.Nome ?? T("il browser");
+        if (Dialogo.Chiedi(this, T($"Scollegare {nome}?"), T("Non potrà più mandare download finché non lo colleghi di nuovo."), [T("Scollega"), T("Annulla")]).Scelta != 0) return;
         try { await _regia.Ponte.ScollegaAsync(id); }
         catch (Exception x) { Registro.Errore("Scollega browser", x); Annuncia(Esito, Errori.Testo(x), "Errore"); }
         AggiornaBrowser();
@@ -63,10 +78,10 @@ public partial class FinestraImpostazioni : FinestraBase
     private async void SuSalva(object _, RoutedEventArgs e)
     {
         var cartella = Cartella.Text.Trim();
-        if (cartella.Length > 0 && !Sistema.CartellaAccettabile(cartella)) { Segnala("La cartella non è valida: serve un percorso completo, per esempio D:\\Download.", Cartella); return; }
-        if (!CampiComuni.LeggiConnessioni(Connessioni.Text, out var connessioni)) { Segnala("Le connessioni devono essere un numero da 1 a 256.", Connessioni); return; }
-        if (!int.TryParse(Contemporanei.Text.Trim(), out var insieme) || insieme is < 1 or > InsiemeMassimo) { Segnala($"I download insieme devono essere un numero da 1 a {InsiemeMassimo}.", Contemporanei); return; }
-        if (!Formato.LeggiLimite(Limite.Text, out var limite)) { Segnala("Non capisco il limite di velocità. Scrivi per esempio «2 MB/s» o «Nessun limite».", Limite); return; }
+        if (cartella.Length > 0 && !Sistema.CartellaAccettabile(cartella)) { Segnala(T("La cartella non è valida: serve un percorso completo, per esempio D:\\Download."), Cartella); return; }
+        if (!CampiComuni.LeggiConnessioni(Connessioni.Text, out var connessioni)) { Segnala(T("Le connessioni devono essere un numero da 1 a 256."), Connessioni); return; }
+        if (!int.TryParse(Contemporanei.Text.Trim(), out var insieme) || insieme is < 1 or > InsiemeMassimo) { Segnala(T($"I download insieme devono essere un numero da 1 a {InsiemeMassimo}."), Contemporanei); return; }
+        if (!Formato.LeggiLimite(Limite.Text, out var limite)) { Segnala(T("Non capisco il limite di velocità. Scrivi per esempio «2 MB/s» o «Nessun limite»."), Limite); return; }
 
         var nuove = _regia.Impostazioni with
         {
@@ -87,6 +102,7 @@ public partial class FinestraImpostazioni : FinestraBase
         try
         {
             await _regia.SalvaImpostazioniAsync(nuove);
+            _regia.SalvaInterfaccia(Lingue[ScegliLingua.SelectedIndex], new(TieniSveglio.IsChecked == true, ABatteria.IsChecked == true, InAttesa.IsChecked == true));
             // Il registro di Windows si tocca solo se l'utente ha cambiato la casella.
             var avvio = AvvioWindows.IsChecked == true;
             if (avvio != _avvioPrima) Sistema.ImpostaAvvioConWindows(avvio);
@@ -95,7 +111,7 @@ public partial class FinestraImpostazioni : FinestraBase
         catch (Exception x)
         {
             Registro.Errore("Salvataggio impostazioni", x);
-            Annuncia(Esito, "Impostazioni non salvate. " + Errori.Testo(x), "Errore");
+            Annuncia(Esito, T($"Impostazioni non salvate. {Errori.Testo(x)}"), "Errore");
             Salva.IsEnabled = true;
         }
     }

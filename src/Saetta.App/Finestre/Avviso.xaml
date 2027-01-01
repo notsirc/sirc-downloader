@@ -16,7 +16,7 @@
         <Button x:Name="Azione" Style="{StaticResource PulsantePiccolo}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="SuAzione" />
       </StackPanel>
       <Button Grid.Column="1" Style="{StaticResource PulsanteQuieto}" Width="28" MinHeight="28" Padding="6,0,0,0" VerticalAlignment="Top" Margin="6,-5,0,0"
-              l:Extra.Icona="{StaticResource IconaRimuovi}" AutomationProperties.Name="Chiudi avviso" Click="SuChiudi" />
+              l:Extra.Icona="{StaticResource IconaRimuovi}" AutomationProperties.Name="{l:T 'Chiudi avviso'}" Click="SuChiudi" />
     </Grid>
   </Border>
 </l:FinestraBase>

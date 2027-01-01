@@ -46,7 +46,7 @@ public partial class Dialogo : FinestraBase
         return (d._scelta, d.Opzione.IsChecked == true);
     }
 
-    public static void Avvisa(Window? proprietario, string intestazione, string testo) => Chiedi(proprietario, intestazione, testo, ["Ho capito"]);
+    public static void Avvisa(Window? proprietario, string intestazione, string testo) => Chiedi(proprietario, intestazione, testo, [T("Ho capito")]);
 
 #if FINTO
     public static Dialogo PerCattura(string intestazione, string testo, string[] risposte, string? opzione) => new(null, intestazione, testo, risposte, opzione);

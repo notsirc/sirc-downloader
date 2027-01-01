@@ -21,13 +21,13 @@
     </Grid.RowDefinitions>
 
     <DockPanel Margin="18,8,10,6" LastChildFill="False">
-      <Button x:Name="Aggiungi" Content="A_ggiungi" Style="{StaticResource PulsantePrimario}" l:Extra.Icona="{StaticResource IconaAggiungi}" Margin="0,0,10,0" ToolTip="Aggiungi download (Ctrl+N)" Click="SuAggiungi" />
-      <Button x:Name="Avvia" Content="A_vvia" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaAvvia}" ToolTip="Avvia o riprendi (Spazio)" Click="SuAvvia" />
-      <Button x:Name="Pausa" Content="_Pausa" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaPausa}" ToolTip="Metti in pausa (Spazio)" Click="SuPausa" />
-      <Button x:Name="Rimuovi" Content="_Rimuovi" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaRimuovi}" ToolTip="Togli dall'elenco (Canc)" Click="SuRimuovi" />
-      <Button DockPanel.Dock="Right" x:Name="Informazioni" Content="?" Style="{StaticResource PulsanteQuieto}" MinWidth="36" ToolTip="Versione e aggiornamenti (F1)" AutomationProperties.Name="Versione e aggiornamenti" Click="SuInformazioni" />
-      <Button DockPanel.Dock="Right" Content="_Impostazioni" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaImpostazioni}" Click="SuImpostazioni" />
-      <Button DockPanel.Dock="Right" Content="Importa par_ziale" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaImporta}" ToolTip="Continua un file .crdownload o .part lasciato a metà da un altro programma" Click="SuImporta" />
+      <Button x:Name="Aggiungi" Content="{l:T 'A_ggiungi'}" Style="{StaticResource PulsantePrimario}" l:Extra.Icona="{StaticResource IconaAggiungi}" Margin="0,0,10,0" ToolTip="{l:T 'Aggiungi download (Ctrl+N)'}" Click="SuAggiungi" />
+      <Button x:Name="Avvia" Content="{l:T 'A_vvia'}" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaAvvia}" ToolTip="{l:T 'Avvia o riprendi (Spazio)'}" Click="SuAvvia" />
+      <Button x:Name="Pausa" Content="{l:T '_Pausa'}" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaPausa}" ToolTip="{l:T 'Metti in pausa (Spazio)'}" Click="SuPausa" />
+      <Button x:Name="Rimuovi" Content="{l:T '_Rimuovi'}" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaRimuovi}" ToolTip="{l:T 'Togli dall\'elenco (Canc)'}" Click="SuRimuovi" />
+      <Button DockPanel.Dock="Right" x:Name="Informazioni" Content="?" Style="{StaticResource PulsanteQuieto}" MinWidth="36" ToolTip="{l:T 'Versione e aggiornamenti (F1)'}" AutomationProperties.Name="{l:T 'Versione e aggiornamenti'}" Click="SuInformazioni" />
+      <Button DockPanel.Dock="Right" Content="{l:T '_Impostazioni'}" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaImpostazioni}" Click="SuImpostazioni" />
+      <Button DockPanel.Dock="Right" Content="{l:T 'Importa par_ziale'}" Style="{StaticResource PulsanteQuieto}" l:Extra.Icona="{StaticResource IconaImporta}" ToolTip="{l:T 'Continua un file .crdownload o .part lasciato a metà da un altro programma'}" Click="SuImporta" />
     </DockPanel>
 
     <Border Grid.Row="1" BorderBrush="{DynamicResource Filo}" BorderThickness="0,0,0,1" Padding="18,0,18,0">
@@ -39,23 +39,23 @@
       </StackPanel>
     </Border>
 
-    <ListView x:Name="Elenco" Grid.Row="2" SelectionMode="Extended" AutomationProperties.Name="Elenco dei download"
+    <ListView x:Name="Elenco" Grid.Row="2" SelectionMode="Extended" AutomationProperties.Name="{l:T 'Elenco dei download'}"
               SelectionChanged="SuSelezione" MouseDoubleClick="SuDoppioClic" PreviewKeyDown="SuTasto" SizeChanged="SuLarghezza">
       <ListView.ContextMenu>
         <ContextMenu Opened="SuMenuAperto">
-          <MenuItem x:Name="MenuApri" Header="_Apri" InputGestureText="Invio" FontWeight="SemiBold" Click="SuApri" />
-          <MenuItem x:Name="MenuCartella" Header="Apri car_tella" Click="SuApriCartella" />
+          <MenuItem x:Name="MenuApri" Header="{l:T '_Apri'}" InputGestureText="{l:T 'Invio'}" FontWeight="SemiBold" Click="SuApri" />
+          <MenuItem x:Name="MenuCartella" Header="{l:T 'Apri car_tella'}" Click="SuApriCartella" />
           <Separator />
-          <MenuItem x:Name="MenuAvvia" Header="A_vvia" InputGestureText="Spazio" Click="SuAvvia" />
-          <MenuItem x:Name="MenuPausa" Header="_Pausa" InputGestureText="Spazio" Click="SuPausa" />
+          <MenuItem x:Name="MenuAvvia" Header="{l:T 'A_vvia'}" InputGestureText="{l:T 'Spazio'}" Click="SuAvvia" />
+          <MenuItem x:Name="MenuPausa" Header="{l:T '_Pausa'}" InputGestureText="{l:T 'Spazio'}" Click="SuPausa" />
           <Separator />
-          <MenuItem x:Name="MenuCopia" Header="_Copia link" Click="SuCopiaLink" />
-          <MenuItem x:Name="MenuRinnova" Header="Rin_nova link…" Click="SuRinnova" />
-          <MenuItem x:Name="MenuSpecchio" Header="Aggiungi _mirror…" Click="SuSpecchio" />
-          <MenuItem x:Name="MenuLimite" Header="_Limite di velocità…" Click="SuLimite" />
+          <MenuItem x:Name="MenuCopia" Header="{l:T '_Copia link'}" Click="SuCopiaLink" />
+          <MenuItem x:Name="MenuRinnova" Header="{l:T 'Rin_nova link…'}" Click="SuRinnova" />
+          <MenuItem x:Name="MenuSpecchio" Header="{l:T 'Aggiungi _mirror…'}" Click="SuSpecchio" />
+          <MenuItem x:Name="MenuLimite" Header="{l:T '_Limite di velocità…'}" Click="SuLimite" />
           <Separator />
-          <MenuItem x:Name="MenuRicomincia" Header="Ric_omincia da zero…" Click="SuRicomincia" />
-          <MenuItem x:Name="MenuRimuovi" Header="_Rimuovi…" InputGestureText="Canc" Click="SuRimuovi" />
+          <MenuItem x:Name="MenuRicomincia" Header="{l:T 'Ric_omincia da zero…'}" Click="SuRicomincia" />
+          <MenuItem x:Name="MenuRimuovi" Header="{l:T '_Rimuovi…'}" InputGestureText="{l:T 'Canc'}" Click="SuRimuovi" />
         </ContextMenu>
       </ListView.ContextMenu>
       <ListView.ItemContainerStyle>
@@ -67,7 +67,7 @@
       <ListView.View>
         <GridView x:Name="Colonne" AllowsColumnReorder="False">
           <GridViewColumn Width="320">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Nome" Padding="18,6,6,7" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Nome'}" Padding="18,6,6,7" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate>
                 <Grid Margin="12,0,0,0">
@@ -129,7 +129,7 @@
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
           <GridViewColumn Width="156">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Avanzamento" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Avanzamento'}" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate>
                 <Grid>
@@ -159,31 +159,31 @@
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
           <GridViewColumn Width="100">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Dimensione" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Dimensione'}" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate><TextBlock Text="{Binding Dimensione}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
           <GridViewColumn Width="94">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Velocità" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Velocità'}" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate><TextBlock Text="{Binding Velocita}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
           <GridViewColumn Width="104">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Residuo" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Residuo'}" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate><TextBlock Text="{Binding Residuo}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
           <GridViewColumn Width="92">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Connessioni" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Connessioni'}" HorizontalContentAlignment="Right" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate><TextBlock Text="{Binding Connessioni}" Style="{StaticResource Cella}" HorizontalAlignment="Right" /></DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
           <GridViewColumn Width="122">
-            <GridViewColumn.Header><GridViewColumnHeader Content="Stato" Padding="18,6,6,7" /></GridViewColumn.Header>
+            <GridViewColumn.Header><GridViewColumnHeader Content="{l:T 'Stato'}" Padding="18,6,6,7" /></GridViewColumn.Header>
             <GridViewColumn.CellTemplate>
               <DataTemplate>
                 <TextBlock Text="{Binding StatoTesto}" Margin="12,0,0,0">
@@ -210,14 +210,14 @@
     </StackPanel>
 
     <GridSplitter Grid.Row="3" Height="5" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" ResizeDirection="Rows" Margin="0,-2,0,-3" Panel.ZIndex="1"
-                  FocusVisualStyle="{StaticResource AnelloInterno}" AutomationProperties.Name="Altezza dei dettagli" DragCompleted="SuDivisore" KeyUp="SuDivisoreTasto" />
+                  FocusVisualStyle="{StaticResource AnelloInterno}" AutomationProperties.Name="{l:T 'Altezza dei dettagli'}" DragCompleted="SuDivisore" KeyUp="SuDivisoreTasto" />
     <Border Grid.Row="4" BorderBrush="{DynamicResource Filo}" BorderThickness="0,1,0,1">
       <l:PannelloDettagli x:Name="Dettagli" />
     </Border>
 
     <DockPanel Grid.Row="5" Margin="18,5,10,6">
-      <Button x:Name="LimiteTotale" DockPanel.Dock="Right" Style="{StaticResource PulsanteQuieto}" MinHeight="28" ToolTip="Limite per tutti i download insieme" Click="SuLimiteTotale" />
-      <TextBlock x:Name="Velocita" FontFamily="{StaticResource CarattereTitoli}" FontSize="17" VerticalAlignment="Center" MinWidth="104" AutomationProperties.Name="Velocità totale" />
+      <Button x:Name="LimiteTotale" DockPanel.Dock="Right" Style="{StaticResource PulsanteQuieto}" MinHeight="28" ToolTip="{l:T 'Limite per tutti i download insieme'}" Click="SuLimiteTotale" />
+      <TextBlock x:Name="Velocita" FontFamily="{StaticResource CarattereTitoli}" FontSize="17" VerticalAlignment="Center" MinWidth="104" AutomationProperties.Name="{l:T 'Velocità totale'}" />
       <TextBlock x:Name="Riepilogo" Style="{StaticResource Nota}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
     </DockPanel>
   </Grid>

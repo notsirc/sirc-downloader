@@ -28,7 +28,7 @@
   </UserControl.Resources>
   <Grid>
     <TextBlock x:Name="Vuoto" Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="24"
-               Text="Seleziona un download per vedere quali parti del file ci sono già e da dove arrivano." />
+               Text="{l:T 'Seleziona un download per vedere quali parti del file ci sono già e da dove arrivano.'}" />
     <Grid x:Name="Pieno" Margin="18,11,18,12" Visibility="Collapsed">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -40,9 +40,9 @@
 
       <DockPanel MinHeight="30">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
-          <Button x:Name="Rinnova" Content="Rin_nova link" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" l:Extra.Icona="{StaticResource IconaRinnova}" Click="SuRinnova" />
-          <Button x:Name="Ricomincia" Content="Ricomin_cia" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" Click="SuRicomincia" />
-          <Button x:Name="Cartella" Content="Apri car_tella" Style="{StaticResource PulsantePiccolo}" l:Extra.Icona="{StaticResource IconaCartella}" Click="SuCartella" />
+          <Button x:Name="Rinnova" Content="{l:T 'Rin_nova link'}" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" l:Extra.Icona="{StaticResource IconaRinnova}" Click="SuRinnova" />
+          <Button x:Name="Ricomincia" Content="{l:T 'Ricomin_cia'}" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" Click="SuRicomincia" />
+          <Button x:Name="Cartella" Content="{l:T 'Apri car_tella'}" Style="{StaticResource PulsantePiccolo}" l:Extra.Icona="{StaticResource IconaCartella}" Click="SuCartella" />
         </StackPanel>
         <TextBlock x:Name="Nome" Style="{StaticResource Sottotitolo}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
       </DockPanel>
@@ -57,15 +57,15 @@
 
       <WrapPanel x:Name="Legenda" Grid.Row="3" Margin="0,7,0,0">
         <Rectangle Style="{StaticResource Campione}" Fill="{DynamicResource MappaPresente}" />
-        <TextBlock Style="{StaticResource Chiave}" Text="Già su disco" />
+        <TextBlock Style="{StaticResource Chiave}" Text="{l:T 'Già su disco'}" />
         <Rectangle Style="{StaticResource Campione}" Fill="{DynamicResource MappaAssegnata}" />
-        <TextBlock Style="{StaticResource Chiave}" Text="In arrivo" />
+        <TextBlock Style="{StaticResource Chiave}" Text="{l:T 'In arrivo'}" />
         <Rectangle Style="{StaticResource Campione}" Fill="{DynamicResource MappaManca}" />
-        <TextBlock Style="{StaticResource Chiave}" Text="Manca" />
+        <TextBlock Style="{StaticResource Chiave}" Text="{l:T 'Manca'}" />
         <Border Background="{DynamicResource MappaFondo}" Width="11" Height="13" CornerRadius="1">
           <Path Data="M 6,1 L 2.4,7 L 4.6,7 L 3.8,12 L 8.4,5.6 L 6,5.6 L 7.4,1 Z" Fill="{DynamicResource Scintilla}" />
         </Border>
-        <TextBlock Style="{StaticResource Chiave}" Text="Una connessione al lavoro" Margin="6,0,0,0" />
+        <TextBlock Style="{StaticResource Chiave}" Text="{l:T 'Una connessione al lavoro'}" Margin="6,0,0,0" />
       </WrapPanel>
 
       <Grid Grid.Row="4" Margin="0,11,0,0">
@@ -83,15 +83,15 @@
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Style="{StaticResource Voce}" Text="Scaricati" />
+          <TextBlock Grid.Row="0" Style="{StaticResource Voce}" Text="{l:T 'Scaricati'}" />
           <TextBlock Grid.Row="0" Grid.Column="1" x:Name="Scaricati" Style="{StaticResource Valore}" />
-          <TextBlock Grid.Row="1" Style="{StaticResource Voce}" Text="Connessioni" />
+          <TextBlock Grid.Row="1" Style="{StaticResource Voce}" Text="{l:T 'Connessioni'}" />
           <TextBlock Grid.Row="1" Grid.Column="1" x:Name="Connessioni" Style="{StaticResource Valore}" />
-          <TextBlock Grid.Row="2" Style="{StaticResource Voce}" Text="Ripresa" />
+          <TextBlock Grid.Row="2" Style="{StaticResource Voce}" Text="{l:T 'Ripresa'}" />
           <TextBlock Grid.Row="2" Grid.Column="1" x:Name="Ripresa" Style="{StaticResource Valore}" />
-          <TextBlock Grid.Row="3" Style="{StaticResource Voce}" Text="Limite" />
+          <TextBlock Grid.Row="3" Style="{StaticResource Voce}" Text="{l:T 'Limite'}" />
           <TextBlock Grid.Row="3" Grid.Column="1" x:Name="Limite" Style="{StaticResource Valore}" />
-          <TextBlock Grid.Row="4" Style="{StaticResource Voce}" Text="Cartella" />
+          <TextBlock Grid.Row="4" Style="{StaticResource Voce}" Text="{l:T 'Cartella'}" />
           <TextBlock Grid.Row="4" Grid.Column="1" x:Name="Percorso" Style="{StaticResource Valore}" />
         </Grid>
         </ScrollViewer>
@@ -99,13 +99,13 @@
         <DockPanel Grid.Column="2">
           <DockPanel DockPanel.Dock="Top" Margin="0,-3,0,5">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-              <Button x:Name="AggiungiFonte" Content="Aggiungi _mirror" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" Click="SuAggiungiFonte" />
-              <Button x:Name="RimuoviFonte" Content="Rimuovi" Style="{StaticResource PulsantePiccolo}" AutomationProperties.Name="Rimuovi il mirror selezionato" IsEnabled="False" Click="SuRimuoviFonte" />
+              <Button x:Name="AggiungiFonte" Content="{l:T 'Aggiungi _mirror'}" Style="{StaticResource PulsantePiccolo}" Margin="0,0,8,0" Click="SuAggiungiFonte" />
+              <Button x:Name="RimuoviFonte" Content="{l:T 'Rimuovi'}" Style="{StaticResource PulsantePiccolo}" AutomationProperties.Name="{l:T 'Rimuovi il mirror selezionato'}" IsEnabled="False" Click="SuRimuoviFonte" />
             </StackPanel>
-            <TextBlock Style="{StaticResource Sottotitolo}" FontSize="14.5" Text="Fonti" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Sottotitolo}" FontSize="14.5" Text="{l:T 'Fonti'}" VerticalAlignment="Center" />
           </DockPanel>
           <Border BorderBrush="{DynamicResource Filo}" BorderThickness="1">
-            <ListView x:Name="Fonti" SelectionMode="Single" SelectionChanged="SuFonteScelta" SizeChanged="SuLarghezzaFonti" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Siti da cui arriva il file">
+            <ListView x:Name="Fonti" SelectionMode="Single" SelectionChanged="SuFonteScelta" SizeChanged="SuLarghezzaFonti" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:T 'Siti da cui arriva il file'}">
               <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
                   <Setter Property="MinHeight" Value="26" />
@@ -116,22 +116,22 @@
               </ListView.ItemContainerStyle>
               <ListView.View>
                 <GridView AllowsColumnReorder="False">
-                  <GridViewColumn Header="Sito" Width="190">
+                  <GridViewColumn Header="{l:T 'Sito'}" Width="190">
                     <GridViewColumn.CellTemplate>
                       <DataTemplate><TextBlock Text="{Binding Sito}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}" /></DataTemplate>
                     </GridViewColumn.CellTemplate>
                   </GridViewColumn>
-                  <GridViewColumn Header="Stato" Width="200">
+                  <GridViewColumn Header="{l:T 'Stato'}" Width="200">
                     <GridViewColumn.CellTemplate>
                       <DataTemplate><TextBlock Text="{Binding Stato}" TextTrimming="CharacterEllipsis" /></DataTemplate>
                     </GridViewColumn.CellTemplate>
                   </GridViewColumn>
-                  <GridViewColumn Header="Conn." Width="52">
+                  <GridViewColumn Header="{l:T 'Conn.'}" Width="52">
                     <GridViewColumn.CellTemplate>
                       <DataTemplate><TextBlock Text="{Binding Connessioni}" /></DataTemplate>
                     </GridViewColumn.CellTemplate>
                   </GridViewColumn>
-                  <GridViewColumn Header="Velocità" Width="84">
+                  <GridViewColumn Header="{l:T 'Velocità'}" Width="84">
                     <GridViewColumn.CellTemplate>
                       <DataTemplate><TextBlock Text="{Binding Velocita}" /></DataTemplate>
                     </GridViewColumn.CellTemplate>

@@ -27,8 +27,11 @@
     <Using Remove="System.Drawing" />
     <!-- WPF toglie questi due dagli using impliciti. -->
     <Using Include="System.IO" />
+    <!-- T("testo") in ogni file: vedi Servizi/Lingua.cs. -->
+    <Using Include="Saetta.App.Lingua" Static="true" />
     <Using Include="System.Net.Http" />
     <Resource Include="Risorse\Icona.ico" Condition="Exists('Risorse\Icona.ico')" />
+    <EmbeddedResource Include="Risorse\inglese.txt" LogicalName="inglese.txt" />
     <ProjectReference Include="..\Saetta.Contratti\Saetta.Contratti.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(Finto)'!='true'">

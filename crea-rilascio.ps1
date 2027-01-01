@@ -97,7 +97,7 @@ try {
     Copy-Item (Join-Path $sdk 'LICENSE.txt'), (Join-Path $sdk 'ThirdPartyNotices.txt') (Join-Path $contenuto 'runtime')
     $null = New-Item -ItemType Directory (Join-Path $contenuto 'estensioni')
     Copy-Item (Join-Path $radice 'estensioni\chrome') (Join-Path $contenuto 'estensioni\chrome') -Recurse
-    Copy-Item (Join-Path $radice 'LICENSE'), (Join-Path $radice 'NOTICE.md'), (Join-Path $radice 'GUIDA.md') $contenuto
+    Copy-Item (Join-Path $radice 'LICENSE'), (Join-Path $radice 'NOTICE.md'), (Join-Path $radice 'GUIDA.md'), (Join-Path $radice 'GUIDE.md') $contenuto
 
     & (Join-Path $radice 'src\Saetta.Installatore\compila-installer.ps1') -Contenuto $contenuto -Uscita $installer -Versione $Versione -Nome $nome -Dotnet $dotnet `
         -Autore $repository.Split('/')[0] -Pagina "https://github.com/$repository"

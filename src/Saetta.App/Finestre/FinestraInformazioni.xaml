@@ -2,7 +2,7 @@
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:l="clr-namespace:Saetta.App"
-                Title="Informazioni" Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
+                Title="{l:T 'Informazioni'}" Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
   <StackPanel Margin="22,20,22,18">
     <DockPanel>
       <Image x:Name="Simbolo" Width="48" Height="48" Margin="0,0,16,0" />
@@ -21,29 +21,29 @@
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
-      <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" Text="Versione installata" Margin="0,0,20,6" />
+      <TextBlock Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" Text="{l:T 'Versione installata'}" Margin="0,0,20,6" />
       <TextBlock Grid.Column="1" x:Name="Installata" Style="{StaticResource Corpo}" />
-      <TextBlock Grid.Row="1" Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" Text="Ultima disponibile" Margin="0,0,20,0" />
+      <TextBlock Grid.Row="1" Style="{StaticResource Corpo}" Foreground="{DynamicResource TestoTenue}" Text="{l:T 'Ultima disponibile'}" Margin="0,0,20,0" />
       <TextBlock Grid.Row="1" Grid.Column="1" x:Name="Disponibile" Style="{StaticResource Corpo}" />
     </Grid>
 
     <StackPanel x:Name="RiquadroNovita" Visibility="Collapsed" Margin="0,16,0,0">
-      <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="Novità" />
+      <TextBlock Style="{StaticResource Corpo}" FontWeight="SemiBold" Text="{l:T 'Novità'}" />
       <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
         <TextBlock x:Name="Novita" Style="{StaticResource Corpo}" />
       </ScrollViewer>
     </StackPanel>
 
-    <ProgressBar x:Name="Avanzamento" Maximum="1" Margin="0,16,0,0" Visibility="Collapsed" AutomationProperties.Name="Download dell'aggiornamento" />
+    <ProgressBar x:Name="Avanzamento" Maximum="1" Margin="0,16,0,0" Visibility="Collapsed" AutomationProperties.Name="{l:T 'Download dell\'aggiornamento'}" />
     <TextBlock x:Name="Esito" Style="{StaticResource Corpo}" Margin="0,12,0,0" Visibility="Collapsed" />
 
     <WrapPanel Margin="0,16,0,0">
-      <Button x:Name="Aggiorna" Content="A_ggiorna adesso" Style="{StaticResource PulsantePrimario}" Margin="0,0,8,8" Visibility="Collapsed" Click="SuAggiorna" />
-      <Button x:Name="Riprova" Content="_Riprova" Margin="0,0,8,8" Visibility="Collapsed" Click="SuRiprova" />
-      <Button x:Name="Pagina" Content="_Pagina del progetto" Margin="0,0,8,8" Visibility="Collapsed" Click="SuPagina" />
+      <Button x:Name="Aggiorna" Content="{l:T 'A_ggiorna adesso'}" Style="{StaticResource PulsantePrimario}" Margin="0,0,8,8" Visibility="Collapsed" Click="SuAggiorna" />
+      <Button x:Name="Riprova" Content="{l:T '_Riprova'}" Margin="0,0,8,8" Visibility="Collapsed" Click="SuRiprova" />
+      <Button x:Name="Pagina" Content="{l:T '_Pagina del progetto'}" Margin="0,0,8,8" Visibility="Collapsed" Click="SuPagina" />
     </WrapPanel>
 
     <TextBlock x:Name="Licenza" Style="{StaticResource Nota}" Margin="0,6,0,0" TextWrapping="Wrap" />
-    <Button x:Name="Chiudi" Content="Chiudi" IsCancel="True" MinWidth="88" HorizontalAlignment="Right" Margin="0,14,0,0" Click="SuChiudi" />
+    <Button x:Name="Chiudi" Content="{l:T 'Chiudi'}" IsCancel="True" MinWidth="88" HorizontalAlignment="Right" Margin="0,14,0,0" Click="SuChiudi" />
   </StackPanel>
 </l:FinestraBase>

@@ -31,7 +31,8 @@ using System.Reflection;
 [assembly: AssemblyInformationalVersion("$Versione")]
 static class Dati
 {
-    public const string Nome = $(Testo $Nome), Versione = "$Versione", Autore = $(Testo $Autore), Pagina = $(Testo $Pagina);
+    // Non const: in un testo da tradurre il compilatore li fonderebbe con la frase.
+    public static readonly string Nome = $(Testo $Nome), Versione = "$Versione", Autore = $(Testo $Autore), Pagina = $(Testo $Pagina);
     public const string IdTecnico = "$IdTecnico";
     public const string Impronta = "$Impronta";
 }
@@ -39,8 +40,8 @@ static class Dati
     $riferimenti = 'mscorlib', 'System', 'System.Core', 'System.Xaml', 'System.IO.Compression', 'System.IO.Compression.FileSystem', 'Microsoft.CSharp', 'WPF\WindowsBase', 'WPF\PresentationCore', 'WPF\PresentationFramework', 'WPF\UIAutomationTypes' |
         ForEach-Object { "-r:$(Join-Path $framework "$_.dll")" }
     & $Dotnet $compilatore -nologo -noconfig -nostdlib -target:winexe -platform:x64 -optimize -deterministic -langversion:latest -warnaserror `
-        "-pathmap:$PSScriptRoot=/src/installatore,$lavoro=/src/installatore" "-win32icon:$icona" "-resource:$icona,icona.ico" "-out:$File" @riferimenti @Altro `
-        (Join-Path $PSScriptRoot 'Installazione.cs') (Join-Path $PSScriptRoot 'Programma.cs') (Join-Path $lavoro 'Dati.cs')
+        "-pathmap:$PSScriptRoot=/src/installatore,$lavoro=/src/installatore" "-win32icon:$icona" "-resource:$icona,icona.ico" "-resource:$(Join-Path $PSScriptRoot 'inglese.txt'),inglese.txt" "-out:$File" @riferimenti @Altro `
+        (Join-Path $PSScriptRoot 'Installazione.cs') (Join-Path $PSScriptRoot 'Programma.cs') (Join-Path $PSScriptRoot '..\Saetta.App\Servizi\Lingua.cs') (Join-Path $lavoro 'Dati.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Compilazione dell''installer fallita.' }
 }
 

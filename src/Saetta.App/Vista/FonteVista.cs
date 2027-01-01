@@ -26,29 +26,29 @@ public sealed class FonteVista : INotifyPropertyChanged
     {
         Principale = fonte.Principale;
         var host = Collegamenti.Host(fonte.Url);
-        Sito = fonte.Principale ? $"{host} (principale)" : fonte.Trovata ? $"{host} (indicato dal server)" : host;
+        Sito = fonte.Principale ? T($"{host} (principale)") : fonte.Trovata ? T($"{host} (indicato dal server)") : host;
         var inUso = fonte.ConnessioniAttive > 0;
         Stato = InBreve(fonte.Stato, inUso, ferma);
-        Spiegazione = string.IsNullOrWhiteSpace(fonte.Messaggio) ? PerEsteso(fonte.Stato) : $"{PerEsteso(fonte.Stato)}\n{fonte.Messaggio}";
-        Connessioni = inUso ? fonte.ConnessioniAttive.ToString(Formato.Italiano) : "";
+        Spiegazione = string.IsNullOrWhiteSpace(fonte.Messaggio) ? PerEsteso(fonte.Stato) : $"{PerEsteso(fonte.Stato)}\n{Messaggio(fonte.Messaggio)}";
+        Connessioni = inUso ? fonte.ConnessioniAttive.ToString(Lingua.Cultura) : "";
         Velocita = inUso ? Formato.Velocita(fonte.Velocita) : "";
         Descrizione = string.Join(", ", new[] { Sito, Stato, Velocita }.Where(t => t.Length > 0));
     }
 
     public static string InBreve(StatoFonte stato, bool inUso, bool ferma = false) => stato switch
     {
-        StatoFonte.DaVerificare => ferma ? "Da controllare alla ripresa" : "Controllo che sia lo stesso file",
-        StatoFonte.Pronta => inUso ? "Stesso file, in uso" : ferma ? "Stesso file" : "Stesso file, pronta a subentrare",
-        StatoFonte.FileDiverso => "File diverso, non la uso",
-        _ => ferma ? "Non risponde" : "Non risponde, riprovo tra poco",
+        StatoFonte.DaVerificare => ferma ? T("Da controllare alla ripresa") : T("Controllo che sia lo stesso file"),
+        StatoFonte.Pronta => inUso ? T("Stesso file, in uso") : ferma ? T("Stesso file") : T("Stesso file, pronta a subentrare"),
+        StatoFonte.FileDiverso => T("File diverso, non la uso"),
+        _ => ferma ? T("Non risponde") : T("Non risponde, riprovo tra poco"),
     };
 
     public static string PerEsteso(StatoFonte stato) => stato switch
     {
-        StatoFonte.DaVerificare => "Prima di usare questo sito confronto la dimensione e alcuni pezzi del file con quelli che ho già.",
-        StatoFonte.Pronta => "Dimensione e pezzi di prova coincidono: questo sito può fornire parti del file.",
-        StatoFonte.FileDiverso => "Dimensione o contenuto non coincidono. Da questo sito non prendo nemmeno un byte, così il file resta integro.",
-        _ => "Il sito non risponde o non permette di scaricare a pezzi. Lo riprovo da solo di tanto in tanto.",
+        StatoFonte.DaVerificare => T("Prima di usare questo sito confronto la dimensione e alcuni pezzi del file con quelli che ho già."),
+        StatoFonte.Pronta => T("Dimensione e pezzi di prova coincidono: questo sito può fornire parti del file."),
+        StatoFonte.FileDiverso => T("Dimensione o contenuto non coincidono. Da questo sito non prendo nemmeno un byte, così il file resta integro."),
+        _ => T("Il sito non risponde o non permette di scaricare a pezzi. Lo riprovo da solo di tanto in tanto."),
     };
 
     /// <summary>Allinea l'elenco mostrato a quello del motore senza ricostruirlo: la riga scelta resta scelta.</summary>

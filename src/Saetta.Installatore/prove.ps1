@@ -37,9 +37,9 @@ static class Guasti { public static readonly string Versione = "$($v.V)"; public
     & "$using:PSScriptRoot\compila-installer.ps1" -Contenuto $dir -Uscita (Join-Path $using:base "Installa-$($v.N).exe") -Versione $v.V -Nome 'Prova Installer' -IdTecnico 'SaettaProva' -Dotnet $using:Dotnet -Rovinato:([bool]$v.Rovinato)
 }
 
-function Esegui([string]$Quale, [string]$Dove, [string[]]$Altro = @()) {
+function Esegui([string]$Quale, [string]$Dove, [string[]]$Altro = @(), [string]$Lingua = 'it') {
     $esito = Join-Path $base "esito-$([guid]::NewGuid().ToString('N')).txt"
-    $p = Start-Process (Join-Path $base "Installa-$Quale.exe") -ArgumentList (@('/silenzioso', '/portatile', "`"/cartella:$Dove`"", "`"/registro:$esito`"") + $Altro) -PassThru
+    $p = Start-Process (Join-Path $base "Installa-$Quale.exe") -ArgumentList (@('/silenzioso', '/portatile', "/lingua:$Lingua", "`"/cartella:$Dove`"", "`"/registro:$esito`"") + $Altro) -PassThru
     if (-not $p.WaitForExit(120000)) { throw "L'installer $Quale non finisce." }
     [pscustomobject]@{ Codice = $p.ExitCode; Testo = (Test-Path $esito) ? (Get-Content $esito -Raw) : '' }
 }
@@ -71,6 +71,9 @@ try {
     $r = Esegui 'nonparte' $d @('/aggiorna')
     Verifica 'versione nuova che non si avvia: non cambia nulla' ($r.Codice -eq 1 -and (Impronte $d) -eq $prima -and (Pulita $d) -and $r.Testo -match 'codice 5') $r.Testo
     Verifica 'e il programma aperto non viene disturbato' ((Aperti $d).Count -eq 1 -and (Avvii $d) -eq '1.1.0') (Avvii $d)
+
+    $r = Esegui 'nonparte' $d @('/aggiorna') 'en'
+    Verifica 'in inglese: stesso rifiuto, detto in inglese' ($r.Codice -eq 1 -and $r.Testo -match 'does not start on this PC \(code 5\)' -and (Impronte $d) -eq $prima) $r.Testo
 
     $d = Prepara 'cade'; $prima = Impronte $d
     $r = Esegui 'cade' $d @('/aggiorna')

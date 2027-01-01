@@ -156,7 +156,7 @@ internal static class Sonda
     }
 
     public static Esito Cambiato(long prima, long ora) =>
-        new(TipoEsito.Cambiato, $"Sul server c'è un file diverso: era di {prima:N0} byte, ora è di {ora:N0}.");
+        new(TipoEsito.Cambiato, string.Create(Disco.Italiano, $"Sul server c'è un file diverso: era di {prima:N0} byte, ora è di {ora:N0}."));
 
     /// <summary>Riempie il buffer o si ferma alla fine della risposta. Una connessione muta diventa TimeoutException.</summary>
     public static async Task<int> LeggiAsync(RispostaHttp r, Memory<byte> dove, OpzioniMotore opzioni, CancellationToken ct)

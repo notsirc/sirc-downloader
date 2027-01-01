@@ -16,13 +16,14 @@ public sealed class AreaNotifica : IDisposable
     public AreaNotifica(Action apri, Action aggiungi, Action pausaTutti, Action riprendiTutti, Action esci)
     {
         _menu = new WF.ContextMenuStrip { ShowImageMargin = false, Renderer = new Disegno(), Font = new D.Font("Segoe UI", 9.5f) };
-        Voce($"Apri {Marchio.Nome}", apri).Font = new D.Font("Segoe UI", 9.5f, D.FontStyle.Bold);
-        Voce("Aggiungi download…", aggiungi);
+        Voce(() => T($"Apri {Marchio.Nome}"), apri).Font = new D.Font("Segoe UI", 9.5f, D.FontStyle.Bold);
+        Voce(() => T("Aggiungi download…"), aggiungi);
         _menu.Items.Add(new WF.ToolStripSeparator());
-        Voce("Pausa tutti", pausaTutti);
-        Voce("Riprendi tutti", riprendiTutti);
+        Voce(() => T("Pausa tutti"), pausaTutti);
+        Voce(() => T("Riprendi tutti"), riprendiTutti);
         _menu.Items.Add(new WF.ToolStripSeparator());
-        Voce("Esci", esci);
+        Voce(() => T("Esci"), esci);
+        Traduci();
         _menu.Opening += (_, _) => Colora();
 
         _icona = new WF.NotifyIcon { Icon = Carica(), Text = Marchio.Nome, ContextMenuStrip = _menu };
@@ -32,10 +33,17 @@ public sealed class AreaNotifica : IDisposable
 
     public void Mostra() => _icona.Visible = true;
 
-    private WF.ToolStripItem Voce(string testo, Action azione)
+    /// <summary>Riscrive il menu nella lingua scelta: l'icona vive quanto il programma.</summary>
+    public void Traduci()
     {
         // '&' nel nome dell'app verrebbe letto come tasto di scelta rapida.
-        var voce = _menu.Items.Add(testo.Replace("&", "&&"));
+        foreach (WF.ToolStripItem v in _menu.Items) if (v.Tag is Func<string> testo) v.Text = testo().Replace("&", "&&");
+    }
+
+    private WF.ToolStripItem Voce(Func<string> testo, Action azione)
+    {
+        var voce = _menu.Items.Add("");
+        voce.Tag = testo;
         voce.Padding = new WF.Padding(4, 3, 4, 3);
         voce.Click += (_, _) => azione();
         return voce;

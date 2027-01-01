@@ -1,0 +1,96 @@
+# Testi dell'installer in inglese: stesse regole di Saetta.App/Risorse/inglese.txt.
+
+it: {0} è ancora aperto. Chiudilo dall'icona vicino all'orologio, con «Esci», poi premi Riprova.
+en: {0} is still open. Close it from the icon next to the clock, with “Exit”, then press Retry.
+it: Scegli una cartella, non un disco intero.
+en: Choose a folder, not a whole disk.
+it: Qui c'è già un file con questo nome.
+en: There is already a file with this name here.
+it: Questa cartella contiene già altri file. Scegline una vuota.
+en: This folder already contains other files. Choose an empty one.
+it: Controllo i file
+en: Checking the files
+it: Provo la nuova versione
+en: Trying the new version
+it: Aspetto che il programma si chiuda
+en: Waiting for the program to close
+it: Sostituisco i file
+en: Replacing the files
+it: Questo installer è rovinato, forse il download non è finito bene. Scaricalo di nuovo.
+en: This installer is damaged, maybe the download did not finish properly. Download it again.
+it: Questo installer contiene un percorso non valido.
+en: This installer contains an invalid path.
+it: Copio i file
+en: Copying the files
+it: La nuova versione non risponde su questo PC: non ho cambiato nulla.
+en: The new version is not responding on this PC: nothing was changed.
+it: La nuova versione non si avvia su questo PC (codice {0}): non ho cambiato nulla.
+en: The new version does not start on this PC (code {0}): nothing was changed.
+it: In questa cartella non trovo {0}:\n{1}
+en: {0} was not found in this folder:\n{1}
+it: Chiudo il programma
+en: Closing the program
+it: Tolgo i collegamenti
+en: Removing the shortcuts
+it: Tolgo i file del programma
+en: Removing the program files
+it: Fatto
+en: Done
+it: È già aperta un'altra finestra di installazione.
+en: Another installer window is already open.
+it: Apro il programma
+en: Opening the program
+it: Installato. È però aperta un'altra copia del programma, in:\n{0}\n\nChiudila («Esci» dall'icona vicino all'orologio), poi apri questa dal menu Start.
+en: Installed. However, another copy of the program is open, in:\n{0}\n\nClose it (“Exit” from the icon next to the clock), then open this one from the Start menu.
+it: Il programma si è chiuso subito con un errore. I dettagli sono in «dati\registro.log», nella cartella di installazione.
+en: The program closed right away with an error. Details are in “dati\registro.log”, in the installation folder.
+it: La nuova versione si è chiusa subito con un errore: ho rimesso e riaperto quella di prima.
+en: The new version closed right away with an error: the previous one was restored and opened again.
+it: Disinstalla {0}
+en: Uninstall {0}
+it: Aggiorna {0}
+en: Update {0}
+it: Installa {0}
+en: Install {0}
+it: Versione {0}, creato da {1}
+en: Version {0}, created by {1}
+it: Versione {0}
+en: Version {0}
+it: Cartella di installazione
+en: Installation folder
+it: Aggiungi un collegamento sul desktop
+en: Add a shortcut to the desktop
+it: È già installato: sostituisco i file del programma. Elenco dei download e impostazioni restano come sono.
+en: It is already installed: the program files will be replaced. Your download list and settings stay as they are.
+it: Si installa solo per te, senza permessi di amministratore. Puoi toglierlo quando vuoi dalle impostazioni di Windows, in «App installate».
+en: It is installed only for you, with no administrator rights. You can remove it at any time from Windows settings, under “Installed apps”.
+it: Cartella
+en: Folder
+it: Software libero con licenza GNU GPL versione 3, senza alcuna garanzia. Il testo è nel file LICENSE della cartella di installazione.
+en: Free software under the GNU GPL version 3, without any warranty. The text is in the LICENSE file in the installation folder.
+it: A_ggiorna
+en: _Update
+it: _Installa
+en: _Install
+it: Annulla
+en: Cancel
+it: Tolgo il programma e i suoi collegamenti. I file che hai scaricato, anche quelli a metà, restano dove sono.
+en: This removes the program and its shortcuts. The files you downloaded, including unfinished ones, stay where they are.
+it: Elimina anche l'elenco dei download, le impostazioni e i browser collegati. Senza elenco, i file a metà non si possono più riprendere.
+en: Also delete the download list, the settings and the connected browsers. Without the list, unfinished files can no longer be resumed.
+it: _Disinstalla
+en: _Uninstall
+it: Questa cartella non è valida.
+en: This folder is not valid.
+it: Aggiorno
+en: Updating
+it: Preparo
+en: Preparing
+it: {0} è stato tolto.
+en: {0} has been removed.
+it: Chiudi
+en: Close
+it: Windows non permette di scrivere in questa cartella.
+en: Windows does not allow writing in this folder.
+it: _Riprova
+en: _Retry

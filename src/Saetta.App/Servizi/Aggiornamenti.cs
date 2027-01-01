@@ -41,14 +41,14 @@ public sealed class Aggiornamenti
         {
             using var risposta = await _http.GetAsync($"https://api.github.com/repos/{_repository}/releases/latest", limite.Token);
             if (risposta.StatusCode == HttpStatusCode.NotFound) return null;
-            if (risposta.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) throw new IOException("GitHub ha ricevuto troppe richieste da questa rete. Riprova tra un'ora.");
-            if (!risposta.IsSuccessStatusCode) throw new IOException($"GitHub ha risposto con un errore ({(int)risposta.StatusCode}). Riprova più tardi.");
+            if (risposta.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) throw new IOException(T("GitHub ha ricevuto troppe richieste da questa rete. Riprova tra un'ora."));
+            if (!risposta.IsSuccessStatusCode) throw new IOException(T($"GitHub ha risposto con un errore ({(int)risposta.StatusCode}). Riprova più tardi."));
             using var documento = JsonDocument.Parse(await risposta.Content.ReadAsStringAsync(limite.Token));
             return Leggi(documento.RootElement);
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException("GitHub non risponde. Controlla la connessione e riprova."); }
-        catch (HttpRequestException) { throw new IOException("Non riesco a raggiungere GitHub. Controlla la connessione e riprova."); }
-        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { throw new IOException("GitHub ha risposto in un modo che non capisco. Riprova più tardi."); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException(T("GitHub non risponde. Controlla la connessione e riprova.")); }
+        catch (HttpRequestException) { throw new IOException(T("Non riesco a raggiungere GitHub. Controlla la connessione e riprova.")); }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { throw new IOException(T("GitHub ha risposto in un modo che non capisco. Riprova più tardi.")); }
     }
 
     private static Rilascio Leggi(JsonElement r)
@@ -72,16 +72,24 @@ public sealed class Aggiornamenti
     /// <summary>Le novita' sono scritte in Markdown: si mostrano come testo semplice, mai interpretate.</summary>
     public static string Pulite(string? testo)
     {
-        var righe = (testo ?? "").ReplaceLineEndings("\n").Split('\n').Select(r => r.TrimEnd().TrimStart('#').Replace("**", "").Replace("`", ""))
+        var righe = DellaLingua((testo ?? "").ReplaceLineEndings("\n").Split('\n')).Select(r => r.TrimEnd().TrimStart('#').Replace("**", "").Replace("`", ""))
             .Select(r => r.TrimStart() is ['-' or '*', ' ', .. var resto] ? "• " + resto : r.Trim());
         var pulito = string.Join("\n", righe).Trim();
         return pulito.Length > 4000 ? pulito[..4000] + "…" : pulito;
     }
 
+    /// <summary>Le note hanno una parte "## Italiano" e una "## English": si mostra solo quella di chi legge. Senza parti si mostra tutto.</summary>
+    private static string[] DellaLingua(string[] righe)
+    {
+        int Dove(string titolo) => Array.FindIndex(righe, r => r.Trim() == titolo);
+        var (mia, altra) = Lingua.Inglese ? (Dove("## English"), Dove("## Italiano")) : (Dove("## Italiano"), Dove("## English"));
+        return mia < 0 ? righe : righe[(mia + 1)..(altra > mia ? altra : righe.Length)];
+    }
+
     /// <summary>Scarica l'installer nella cartella indicata e ne restituisce il percorso, solo dopo aver controllato firma e versione.</summary>
     public async Task<string> ScaricaAsync(Rilascio rilascio, string cartella, IProgress<double> avanzamento, CancellationToken ct)
     {
-        if (rilascio.Programma is null || rilascio.Firma is null) throw new InvalidOperationException("Questa versione non ha un installer da scaricare.");
+        if (rilascio.Programma is null || rilascio.Firma is null) throw new InvalidOperationException(T("Questa versione non ha un installer da scaricare."));
         Pulisci(cartella);
         Directory.CreateDirectory(cartella);
         var file = Path.Combine(cartella, $"Installa-{rilascio.Versione}-{Guid.NewGuid():N}.exe");
@@ -92,12 +100,12 @@ public sealed class Aggiornamenti
             using (var chiave = ECDsa.Create())
             {
                 chiave.ImportSubjectPublicKeyInfo(_chiave, out _);
-                if (!chiave.VerifyData(programma, firma, HashAlgorithmName.SHA256)) throw new InvalidOperationException("La firma dell'aggiornamento non è valida: non lo installo. La versione attuale resta com'è.");
+                if (!chiave.VerifyData(programma, firma, HashAlgorithmName.SHA256)) throw new InvalidOperationException(T("La firma dell'aggiornamento non è valida: non lo installo. La versione attuale resta com'è."));
             }
             await File.WriteAllBytesAsync(file, programma, ct);
             // Un installer vecchio ha una firma valida: ripubblicarlo come nuovo non deve bastare a farlo eseguire.
             if (LeggiVersione(FileVersionInfo.GetVersionInfo(file).ProductVersion) != rilascio.Versione)
-                throw new InvalidOperationException("Il file scaricato non è la versione annunciata: non lo installo. La versione attuale resta com'è.");
+                throw new InvalidOperationException(T("Il file scaricato non è la versione annunciata: non lo installo. La versione attuale resta com'è."));
             return file;
         }
         catch (Exception e)
@@ -106,8 +114,8 @@ public sealed class Aggiornamenti
             catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
             throw e switch
             {
-                HttpRequestException => new IOException("Il download dell'aggiornamento si è interrotto. Riprova."),
-                FormatException or CryptographicException => new InvalidOperationException("La firma dell'aggiornamento non è valida: non lo installo. La versione attuale resta com'è."),
+                HttpRequestException => new IOException(T("Il download dell'aggiornamento si è interrotto. Riprova.")),
+                FormatException or CryptographicException => new InvalidOperationException(T("La firma dell'aggiornamento non è valida: non lo installo. La versione attuale resta com'è.")),
                 _ => e,
             };
         }
@@ -141,12 +149,12 @@ public sealed class Aggiornamenti
                 silenzio.CancelAfter(TimeSpan.FromSeconds(30));
                 var letti = await flusso.ReadAsync(buffer, silenzio.Token);
                 if (letti == 0) break;
-                if (memoria.Length + letti > massimo) throw new IOException("Il file dell'aggiornamento è troppo grande: non lo scarico.");
+                if (memoria.Length + letti > massimo) throw new IOException(T("Il file dell'aggiornamento è troppo grande: non lo scarico."));
                 memoria.Write(buffer, 0, letti);
                 if (totale > 0) avanzamento?.Report((double)memoria.Length / totale.Value);
             }
             return memoria.ToArray();
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException("GitHub non risponde. Riprova più tardi."); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException(T("GitHub non risponde. Riprova più tardi.")); }
     }
 }

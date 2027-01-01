@@ -11,7 +11,7 @@ Download manager personale per Windows 11. Scarica file HTTP/HTTPS con più conn
 | `src/Saetta.Contratti` | Modelli e interfacce comuni (`IMotore`, `IPonte`) e cifratura DPAPI |
 | `src/Saetta.Motore` | Motore di download: classe `MotoreDownload : IMotore` |
 | `src/Saetta.Ponte` | Server locale per le estensioni: classe `PonteLocale : IPonte` |
-| `src/Saetta.App` | Interfaccia WPF in italiano, eseguibile `Downloader.exe` (nome fisso, così collegamenti e avvio automatico non si rompono) |
+| `src/Saetta.App` | Interfaccia WPF in italiano e in inglese, eseguibile `Downloader.exe` (nome fisso, così collegamenti e avvio automatico non si rompono) |
 | `src/Saetta.Collaudo` | Server che simula guasti e prove automatiche (programma console) |
 | `estensioni/chrome` | Estensione Manifest V3 per Chrome ed Edge |
 | `estensioni/firefox` | Estensione Manifest V2 per Firefox |
@@ -30,7 +30,7 @@ Tutto in `cartellaDati` (per l'app: `dati` accanto all'eseguibile), così il pro
 
 - `impostazioni.json`
 - `download/<id>.json` e `download/<id>.json.bak`: stato di ogni download, con checksum. Cookie, intestazioni e URL completi sono cifrati con `Protezione`.
-- `interfaccia.json`: cartelle recenti e posizione della finestra.
+- `interfaccia.json`: cartelle recenti, posizione della finestra, aspetto, lingua e scelte della scheda Energia.
 - `browser.json`: browser collegati; del token si salva solo l'hash SHA-256.
 - `registro.log`: registro ruotato, massimo 1 MB. **Mai** cookie, token, intestazioni o query string degli URL.
 
@@ -72,11 +72,11 @@ Regole comuni, controllate prima di leggere il corpo:
 - `Host` deve essere `127.0.0.1:<porta>` o `localhost:<porta>` (difesa da DNS rebinding).
 - `Origin`, se presente, deve iniziare con `chrome-extension://` o `moz-extension://`. Qualsiasi altro valore, `null` compreso: `403`. Le intestazioni CORS si danno solo a queste origini.
 - Per `/v1/abbina` l'`Origin` è obbligatorio. Il token vale solo per l'origine che lo ha ottenuto.
-- Risposte sempre JSON. Errori: `{"errore":"testo"}`.
+- Risposte sempre JSON. Errori: `{"errore":"testo"}`, nella lingua del programma (`PonteLocale.Traduci`), perché l'estensione li mostra così come arrivano.
 
 | Percorso | Token | Richiesta | Risposta |
 |---|---|---|---|
-| `/v1/stato` | facoltativo | `{}` | `{"app":"Saetta","nome":"<Marchio.Nome>","versione":"1.2.0","collegato":true}`; `app` è fisso, `nome` è quello da mostrare |
+| `/v1/stato` | facoltativo | `{}` | `{"app":"Saetta","nome":"<Marchio.Nome>","versione":"1.3.0","collegato":true}`; `app` è fisso, `nome` è quello da mostrare |
 | `/v1/abbina` | no | `{"nome":"Chrome","codice":"123456"}` | `200 {"token":"..."}` se l'utente accetta, altrimenti `403`. Attesa fino a 60 s, una richiesta alla volta (`429`). |
 | `/v1/scarica` | `Authorization: Bearer <token>` | vedi sotto | `{"accettato":true}` o `{"accettato":false}`; `401` se il token non vale più |
 
@@ -100,6 +100,25 @@ L'estensione cattura solo `GET` http/https andati a buon fine. `POST`, `blob:` e
 ### Rinnovo di un link scaduto
 
 L'utente preme "Rinnova link": l'app apre la pagina di origine nel browser predefinito e si mette in attesa. Il download successivo che arriva dal ponte, se ha nome o dimensione compatibile, passa a `SostituisciLinkAsync` invece di creare una voce nuova.
+
+## Lingua
+
+I testi si scrivono in italiano nel codice, e l'italiano è anche la chiave: `T("Aggiungi")`, `T($"Togliere «{nome}» dall'elenco?")`, in XAML `{l:T 'Aggiungi'}`. Le traduzioni stanno in `src/Saetta.App/Risorse/inglese.txt`, che si legge solo quando il programma è in inglese: in italiano non costa nulla.
+
+- **Scelta:** italiano se Windows è in italiano, altrimenti inglese, oppure quella delle impostazioni. Cambiandola le finestre si ricreano senza riavviare. Numeri e date usano sempre `Lingua.Cultura`.
+- **Motore e ponte non si traducono.** I loro messaggi finiscono nei file di stato, che devono restare uguali in ogni lingua. Si traducono solo quando si mostrano, con `Lingua.Messaggio`, usando la parte `[motore]` del dizionario. Chi aggiunge o cambia un messaggio aggiorna anche quella.
+- **Testo senza traduzione:** resta in italiano, non si rompe nulla. Le prove `19-testi-…` del collaudo leggono i sorgenti e falliscono se manca l'inglese di un testo o di un messaggio del motore, se una frase non passa da `T(...)` o se un tasto di scelta rapida inglese si ripete nella stessa finestra. In più `--cattura` nella versione di prova elenca quelli mancanti in `senza-traduzione.txt` e quelli tagliati in `testi-tagliati.txt`.
+- **Attenzione:** in `T($"...")` una parte variabile che è una `const` viene fusa dal compilatore con la frase, e la chiave non si trova più. Non si usano nemmeno formati come `{n:0.0}`.
+- **Installer:** stesso `Lingua.cs`, con un dizionario suo. Segue Windows; il programma, quando si aggiorna, gli passa la propria lingua con `/lingua:it` o `/lingua:en`.
+- **Novità nella finestra ?:** se le note del rilascio hanno le parti `## Italiano` e `## English`, si mostra solo quella giusta.
+
+## PC sveglio
+
+`Veglia` chiede a Windows di non sospendere il PC (`PowerSetRequest`, solo sistema: lo schermo può spegnersi) finché un download è al lavoro. La richiesta muore con il processo, quindi un crash non lascia il PC sveglio. Con «Anche nelle attese lunghe» spenta la si lascia dopo 10 minuti senza dati.
+
+## Barra delle applicazioni
+
+`FinestraPrincipale.AggiornaBarra` mostra la percentuale complessiva (`TaskbarItemInfo`, creato solo quando serve). Rosso quando un download si ferma e serve l'utente, finché non guarda la finestra (`Regia.ServeUtente` e `Visto()`).
 
 ## Aggiornamenti
 
@@ -125,7 +144,8 @@ Vicino all'orologio il programma deve pesare poco: circa 20 MB privati se non si
 
 - **Le finestre le disegna il processore** (`RenderMode.SoftwareOnly`, deciso in `App` prima di ogni finestra). La scheda grafica costa circa 60 MB che Windows non restituisce fino alla chiusura del programma, e durante un download il processore lavora lo stesso. Si può accendere nelle impostazioni (`UsaSchedaGrafica`).
 - **`Regia.Finestra` è `null` quando la finestra è chiusa.** Si crea in `MostraFinestra()` e si distrugge alla chiusura: chi vive più a lungo di lei non deve tenerne un riferimento o un evento. Filtro, selezione e colonne passano da `FinestraPrincipale.Aspetto`. Le finestre legate a lei, come un rinnovo in attesa, si staccano prima e restano aperte.
-- **`Riposo`** restituisce la memoria a Windows una volta sola, dopo 30 secondi senza download al lavoro e senza finestre. Mai durante un download.
+- **Ridotta a icona la finestra vale come chiusa:** l'elenco si aggiorna una volta al secondo invece di sette, e appena si riapre fa subito un passaggio.
+- **`Riposo`** restituisce la memoria a Windows una volta sola, dopo 30 secondi senza download al lavoro e senza finestre sullo schermo. Mai mentre arrivano dati. Un download `InAttesa` non conta come al lavoro: in un'attesa lunga la memoria si restituisce una volta, non a ogni tentativo.
 - **I buffer di rete** stanno in una riserva comune ai download attivi (`Nucleo.PrendiBuffer`), che sparisce con l'ultimo di loro.
 
 ## Compilazione

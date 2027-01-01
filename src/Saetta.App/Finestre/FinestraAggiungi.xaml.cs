@@ -36,11 +36,11 @@ public partial class FinestraAggiungi : FinestraBase
 
         if (dalBrowser is { Richiesta: var r })
         {
-            Title = $"Download da {Pulito(dalBrowser.Browser)}";
+            Title = T($"Download da {Pulito(dalBrowser.Browser)}");
             Avanzate.DalBrowser(r);
             _dimensione = r.DimensioneNota;
             if (!string.IsNullOrWhiteSpace(r.NomeFile)) Nome.Text = r.NomeFile;
-            if (r.DimensioneNota is > 0) Rispondi($"Il browser indica {Formato.Dimensione(r.DimensioneNota)}.", "TestoTenue");
+            if (r.DimensioneNota is > 0) Rispondi(T($"Il browser indica {Formato.Dimensione(r.DimensioneNota)}."), "TestoTenue");
         }
         Indirizzo.Text = string.Join("\r\n", link);
         AggiornaLink();
@@ -62,7 +62,7 @@ public partial class FinestraAggiungi : FinestraBase
     public void MostraCoda(int altri)
     {
         InCoda.Visibility = altri > 0 ? Visibility.Visible : Visibility.Collapsed;
-        InCoda.Text = altri == 1 ? "Ne aspetta un altro dal browser" : $"Ne aspettano altri {altri} dal browser";
+        InCoda.Text = altri == 1 ? T("Ne aspetta un altro dal browser") : T($"Ne aspettano altri {altri} dal browser");
     }
 
     // ---- Indirizzi: uno, piu' file, o lo stesso file su piu' siti ----
@@ -83,17 +83,17 @@ public partial class FinestraAggiungi : FinestraBase
         var quanti = _link.Link.Count;
 
         var note = new List<string>();
-        if (_link.RigheNonValide > 0) note.Add(_link.RigheNonValide == 1 ? "1 riga non è un indirizzo http o https e viene ignorata." : $"{_link.RigheNonValide} righe non sono indirizzi http o https e vengono ignorate.");
-        if (_link.Link.Count(l => _regia.Elenco.Voci.Any(v => v.Voce.Url == l)) is > 0 and var doppi) note.Add(doppi == 1 && quanti == 1 ? "Questo indirizzo è già nell'elenco." : doppi == 1 ? "Uno di questi indirizzi è già nell'elenco." : $"{doppi} di questi indirizzi sono già nell'elenco.");
+        if (_link.RigheNonValide > 0) note.Add(_link.RigheNonValide == 1 ? T("1 riga non è un indirizzo http o https e viene ignorata.") : T($"{_link.RigheNonValide} righe non sono indirizzi http o https e vengono ignorate."));
+        if (_link.Link.Count(l => _regia.Elenco.Voci.Any(v => v.Voce.Url == l)) is > 0 and var doppi) note.Add(doppi == 1 && quanti == 1 ? T("Questo indirizzo è già nell'elenco.") : doppi == 1 ? T("Uno di questi indirizzi è già nell'elenco.") : T($"{doppi} di questi indirizzi sono già nell'elenco."));
         Conteggio.Text = string.Join(" ", note);
         Conteggio.Visibility = note.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         Bivio.Visibility = quanti > 1 ? Visibility.Visible : Visibility.Collapsed;
         if (quanti > 1)
         {
-            BivioTitolo.Text = $"Hai messo {quanti} indirizzi. Che cosa sono?";
-            FileDiversiTesto.Text = $"File diversi: aggiungo {quanti} download separati.";
-            StessoFileTesto.Text = $"Lo stesso file su {quanti} siti: faccio un download solo e uso tutti i siti insieme (mirror).";
+            BivioTitolo.Text = T($"Hai messo {quanti} indirizzi. Che cosa sono?");
+            FileDiversiTesto.Text = T($"File diversi: aggiungo {quanti} download separati.");
+            StessoFileTesto.Text = T($"Lo stesso file su {quanti} siti: faccio un download solo e uso tutti i siti insieme (mirror).");
             // Stesso nome su siti diversi: quasi certamente mirror. E' solo una proposta, visibile e modificabile.
             if (!_bivioScelto) (SembranoSpecchi(_link.Link) ? StessoFile : FileDiversi).IsChecked = true;
         }
@@ -119,12 +119,12 @@ public partial class FinestraAggiungi : FinestraBase
         var quanti = _link.Link.Count;
         var diversi = quanti > 1 && !UnFileSolo;
         Nome.IsEnabled = !diversi;
-        Extra.SetSegnaposto(Nome, diversi ? "Con più file ogni nome lo decide il suo server" : "Lo decide il server");
+        Extra.SetSegnaposto(Nome, diversi ? T("Con più file ogni nome lo decide il suo server") : T("Lo decide il server"));
         Specchi.IsEnabled = !diversi;
         SpecchiSpiegazione.Text = diversi
-            ? "Con più file diversi i mirror si aggiungono dopo, uno per uno, dal riquadro «Fonti»."
-            : "I mirror sono altri siti che ospitano lo stesso identico file. Li uso insieme a quello principale: se uno rallenta o cade, si continua dagli altri. Prima controllo che il file sia davvero lo stesso.";
-        Scarica.Content = diversi ? $"_Scarica {quanti} file" : "_Scarica";
+            ? T("Con più file diversi i mirror si aggiungono dopo, uno per uno, dal riquadro «Fonti».")
+            : T("I mirror sono altri siti che ospitano lo stesso identico file. Li uso insieme a quello principale: se uno rallenta o cade, si continua dagli altri. Prima controllo che il file sia davvero lo stesso.");
+        Scarica.Content = diversi ? T($"_Scarica {quanti} file") : T("_Scarica");
         Scarica.IsEnabled = InPausa.IsEnabled = Interroga.IsEnabled = quanti > 0;
         AggiornaConteggioSpecchi();
     }
@@ -139,9 +139,10 @@ public partial class FinestraAggiungi : FinestraBase
     private void AggiornaConteggioSpecchi()
     {
         var tutti = TuttiGliSpecchi().Count;
-        var testo = tutti switch { 0 => "", 1 => "1 mirror oltre all'indirizzo principale.", _ => $"{tutti} mirror oltre all'indirizzo principale." };
-        if (_specchi.RigheNonValide > 0) testo += $" {Formato.Plurale(_specchi.RigheNonValide, "riga non è valida", "righe non sono valide")} e non verrà usata.".Replace("valide e non verrà usata", "valide e non verranno usate");
-        SpecchiConteggio.Text = testo.Trim();
+        var note = new List<string>();
+        if (tutti > 0) note.Add(tutti == 1 ? T("1 mirror oltre all'indirizzo principale.") : T($"{tutti} mirror oltre all'indirizzo principale."));
+        if (_specchi.RigheNonValide is > 0 and var sbagliate) note.Add(sbagliate == 1 ? T("1 riga non è valida e non verrà usata.") : T($"{sbagliate} righe non sono valide e non verranno usate."));
+        SpecchiConteggio.Text = string.Join(" ", note);
     }
 
     private List<string> TuttiGliSpecchi() => !UnFileSolo || _link.Link.Count == 0 ? []
@@ -161,7 +162,7 @@ public partial class FinestraAggiungi : FinestraBase
             var richieste = UnFileSolo
                 ? [Avanzate.Applica(Partenza(_link.Link[0])), .. TuttiGliSpecchi().Select(s => new RichiestaDownload { Url = s })]
                 : _link.Link.Select(l => Avanzate.Applica(Partenza(l), cookie: StessoHost(l), impronta: false)).ToList();
-            Annuncia(RispostaTesto, richieste.Count == 1 ? $"Chiedo a {Collegamenti.Host(richieste[0].Url)}…" : $"Chiedo a {richieste.Count} indirizzi…");
+            Annuncia(RispostaTesto, richieste.Count == 1 ? T($"Chiedo a {Collegamenti.Host(richieste[0].Url)}…") : T($"Chiedo a {richieste.Count} indirizzi…"));
             using var insieme = new SemaphoreSlim(4);
             var risposte = await Task.WhenAll(richieste.Select(async r =>
             {
@@ -186,7 +187,7 @@ public partial class FinestraAggiungi : FinestraBase
     {
         if (!info.Raggiungibile)
         {
-            Rispondi($"Il server non dà il file. {info.Messaggio}".Trim(), "Errore");
+            Rispondi($"{T("Il server non dà il file.")} {Messaggio(info.Messaggio ?? "")}".Trim(), "Errore");
             return;
         }
         _dimensione = info.Dimensione;
@@ -196,17 +197,17 @@ public partial class FinestraAggiungi : FinestraBase
             Nome.Text = info.NomeFile;
             _scrivoIo = false;
         }
-        var testo = info.Dimensione is null ? "Il server non dichiara la dimensione" : Formato.Dimensione(info.Dimensione);
-        testo += info.Riprendibile ? ". Si può interrompere e riprendere." : ". Attenzione: il server non permette di riprendere, una sola connessione.";
+        var dimensione = info.Dimensione is null ? T("Il server non dichiara la dimensione") : Formato.Dimensione(info.Dimensione);
+        var testo = info.Riprendibile ? T($"{dimensione}. Si può interrompere e riprendere.") : T($"{dimensione}. Attenzione: il server non permette di riprendere, una sola connessione.");
         var colore = info.Riprendibile ? "Testo" : "Attenzione";
         if (specchi.Count > 0)
         {
             var giusti = specchi.Count(s => s.Info.Raggiungibile && s.Info.Dimensione == info.Dimensione && info.Dimensione is not null);
             var diversi = specchi.Where(s => s.Info.Raggiungibile && s.Info.Dimensione != info.Dimensione).Select(s => Collegamenti.Host(s.Url)).ToList();
             var muti = specchi.Where(s => !s.Info.Raggiungibile).Select(s => Collegamenti.Host(s.Url)).ToList();
-            testo += $"\nMirror con la stessa dimensione: {giusti} su {specchi.Count}.";
-            if (diversi.Count > 0) { testo += $" Dimensione diversa, non lo userò: {string.Join(", ", diversi)}."; colore = "Attenzione"; }
-            if (muti.Count > 0) { testo += $" Non risponde: {string.Join(", ", muti)}."; colore = "Attenzione"; }
+            testo += "\n" + T($"Mirror con la stessa dimensione: {giusti} su {specchi.Count}.");
+            if (diversi.Count > 0) { testo += " " + T($"Dimensione diversa, non lo userò: {string.Join(", ", diversi)}."); colore = "Attenzione"; }
+            if (muti.Count > 0) { testo += " " + T($"Non risponde: {string.Join(", ", muti)}."); colore = "Attenzione"; }
         }
         Rispondi(testo, colore);
     }
@@ -216,11 +217,10 @@ public partial class FinestraAggiungi : FinestraBase
         var buone = risposte.Where(r => r.Info.Raggiungibile).ToList();
         var noti = buone.Where(r => r.Info.Dimensione is not null).ToList();
         _dimensione = noti.Count > 0 ? noti.Sum(r => r.Info.Dimensione!.Value) : null;
-        var testo = buone.Count == risposte.Length ? $"Rispondono tutti e {risposte.Length}" : $"Rispondono {buone.Count} indirizzi su {risposte.Length}";
-        if (_dimensione is not null) testo += $", {Formato.Dimensione(_dimensione)} in tutto";
-        testo += ".";
+        var testo = buone.Count == risposte.Length ? T($"Rispondono tutti e {risposte.Length}.") : T($"Rispondono {buone.Count} indirizzi su {risposte.Length}.");
+        if (_dimensione is not null) testo += " " + T($"In tutto {Formato.Dimensione(_dimensione)}.");
         var muti = risposte.Where(r => !r.Info.Raggiungibile).Select(r => Collegamenti.NomeDaUrl(r.Url) ?? Collegamenti.Host(r.Url)).Take(4).ToList();
-        if (muti.Count > 0) testo += $" Senza risposta: {string.Join(", ", muti)}.";
+        if (muti.Count > 0) testo += " " + T($"Senza risposta: {string.Join(", ", muti)}.");
         Rispondi(testo, muti.Count > 0 ? "Attenzione" : "Testo");
     }
 
@@ -240,14 +240,14 @@ public partial class FinestraAggiungi : FinestraBase
     {
         var giro = ++_giroSpazio;
         var cartella = Cartella.Text.Trim();
-        if (!Sistema.CartellaAccettabile(cartella)) { Spazio.Text = "Scrivi un percorso completo, per esempio D:\\Download."; return; }
+        if (!Sistema.CartellaAccettabile(cartella)) { Spazio.Text = T("Scrivi un percorso completo, per esempio D:\\Download."); return; }
         // Un disco di rete spento puo' far aspettare diversi secondi.
         var liberi = await Task.Run(() => Sistema.SpazioLibero(cartella));
         if (giro != _giroSpazio) return;
         var poco = liberi is not null && _dimensione > liberi;
-        Spazio.Text = liberi is null ? "Spazio libero non disponibile per questa cartella."
-            : poco ? $"Liberi {Formato.Dimensione(liberi)}: non bastano, il file occupa {Formato.Dimensione(_dimensione)}."
-            : $"Liberi {Formato.Dimensione(liberi)} su {Path.GetPathRoot(cartella)}";
+        Spazio.Text = liberi is null ? T("Spazio libero non disponibile per questa cartella.")
+            : poco ? T($"Liberi {Formato.Dimensione(liberi)}: non bastano, il file occupa {Formato.Dimensione(_dimensione)}.")
+            : T($"Liberi {Formato.Dimensione(liberi)} su {Path.GetPathRoot(cartella)}");
         Spazio.SetResourceReference(TextBlock.ForegroundProperty, poco ? "Errore" : "TestoTenue");
     }
 
@@ -275,11 +275,11 @@ public partial class FinestraAggiungi : FinestraBase
 
     private async void Conferma(bool avvia)
     {
-        if (_link.Link.Count == 0) { Segnala("Scrivi almeno un indirizzo http o https.", 0, Indirizzo); return; }
+        if (_link.Link.Count == 0) { Segnala(T("Scrivi almeno un indirizzo http o https."), 0, Indirizzo); return; }
         var cartella = Cartella.Text.Trim();
-        if (!Sistema.CartellaAccettabile(cartella)) { Segnala("La cartella non è valida: serve un percorso completo, per esempio D:\\Download.", 0, Cartella); return; }
-        if (!CampiComuni.LeggiConnessioni(Connessioni.Text, out var connessioni)) { Segnala("Le connessioni devono essere un numero da 1 a 256.", 0, Connessioni); return; }
-        if (!Formato.LeggiLimite(Limite.Text, out var limite)) { Segnala("Non capisco il limite di velocità. Scrivi per esempio «2 MB/s» o «800 KB/s».", 0, Limite); return; }
+        if (!Sistema.CartellaAccettabile(cartella)) { Segnala(T("La cartella non è valida: serve un percorso completo, per esempio D:\\Download."), 0, Cartella); return; }
+        if (!CampiComuni.LeggiConnessioni(Connessioni.Text, out var connessioni)) { Segnala(T("Le connessioni devono essere un numero da 1 a 256."), 0, Connessioni); return; }
+        if (!Formato.LeggiLimite(Limite.Text, out var limite)) { Segnala(T("Non capisco il limite di velocità. Scrivi per esempio «2 MB/s» o «800 KB/s»."), 0, Limite); return; }
         if (UnFileSolo && Avanzate.Problema() is { } problema) { Segnala(problema, 2, Avanzate.Impronta); return; }
 
         RichiestaDownload Completa(RichiestaDownload r) => r with
@@ -319,7 +319,7 @@ public partial class FinestraAggiungi : FinestraBase
         {
             // Restano nel campo solo gli indirizzi non accettati, cosi' riprovare non crea doppioni.
             if (rimasti.Count < richieste.Count) Indirizzo.Text = string.Join("\r\n", rimasti);
-            Segnala(rimasti.Count == 1 ? errore : $"{rimasti.Count} indirizzi non sono stati aggiunti. {errore}", 0, Indirizzo);
+            Segnala(rimasti.Count == 1 ? errore : T($"{rimasti.Count} indirizzi non sono stati aggiunti. {errore}"), 0, Indirizzo);
             return;
         }
         Confermato = true;

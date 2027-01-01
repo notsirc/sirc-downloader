@@ -40,7 +40,7 @@ public partial class Avviso : FinestraBase
     public static void Mostra(string intestazione, string testo, string pulsante, Action azione)
     {
 #if FINTO
-        Prove.Annota($"Avviso: {intestazione}");
+        Prove.Annota(T($"Avviso: {intestazione}"));
         Prove.UltimaAzione = azione;
         if (Prove.InProva) return;
 #endif

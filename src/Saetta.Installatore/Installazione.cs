@@ -9,11 +9,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using Microsoft.Win32;
+using static Saetta.App.Lingua;
 
 /// <summary>Il programma da sostituire e' aperto e non si e' chiuso: si avvisa e si riprova, non si termina mai di forza.</summary>
 sealed class ProgrammaAperto : Exception
 {
-    public ProgrammaAperto() : base($"{Dati.Nome} è ancora aperto. Chiudilo dall'icona vicino all'orologio, con «Esci», poi premi Riprova.") { }
+    public ProgrammaAperto() : base(T($"{Dati.Nome} è ancora aperto. Chiudilo dall'icona vicino all'orologio, con «Esci», poi premi Riprova.")) { }
 }
 
 /// <summary>
@@ -48,11 +49,11 @@ sealed class Installazione
     /// <summary>null se la cartella va bene. Mai mescolarsi a file che non sono del programma.</summary>
     public string Problema()
     {
-        if (Cartella.Length <= 3) return "Scegli una cartella, non un disco intero.";
-        if (File.Exists(Cartella)) return "Qui c'è già un file con questo nome.";
+        if (Cartella.Length <= 3) return T("Scegli una cartella, non un disco intero.");
+        if (File.Exists(Cartella)) return T("Qui c'è già un file con questo nome.");
         if (!Directory.Exists(Cartella) || Esiste || Directory.Exists(Precedente)) return null;
         return Directory.EnumerateFileSystemEntries(Cartella).All(v => Path.GetFileName(v) is ".nuovo" or CartellaDati) ? null
-            : "Questa cartella contiene già altri file. Scegline una vuota.";
+            : T("Questa cartella contiene già altri file. Scegline una vuota.");
     }
 
     // ---- Installa e aggiorna ----
@@ -60,7 +61,7 @@ sealed class Installazione
     public void Installa(bool attendiUscita)
     {
         if (Problema() is { } problema) throw new IOException(problema);
-        Avanza("Controllo i file", 0);
+        Avanza(T("Controllo i file"), 0);
         ControllaContenuto();
         Directory.CreateDirectory(Cartella);
         RimettiPrecedente(); // Solo se un'installazione e' stata interrotta a meta'.
@@ -68,11 +69,11 @@ sealed class Installazione
         try
         {
             Estrai();
-            Avanza("Provo la nuova versione", 0.8);
+            Avanza(T("Provo la nuova versione"), 0.8);
             Prova();
-            Avanza("Aspetto che il programma si chiuda", 0.85);
+            Avanza(T("Aspetto che il programma si chiuda"), 0.85);
             Chiudi(attendiUscita);
-            Avanza("Sostituisco i file", 0.9);
+            Avanza(T("Sostituisco i file"), 0.9);
             Scambia();
         }
         finally { Tenta(() => Elimina(Nuovo)); }
@@ -84,7 +85,7 @@ sealed class Installazione
         using (var flusso = Contenuto())
         using (var sha = SHA256.Create())
             if (BitConverter.ToString(sha.ComputeHash(flusso)).Replace("-", "") != Dati.Impronta)
-                throw new InvalidDataException("Questo installer è rovinato, forse il download non è finito bene. Scaricalo di nuovo.");
+                throw new InvalidDataException(T("Questo installer è rovinato, forse il download non è finito bene. Scaricalo di nuovo."));
     }
 
     private static Stream Contenuto() => Assembly.GetExecutingAssembly().GetManifestResourceStream("contenuto.zip");
@@ -99,12 +100,12 @@ sealed class Installazione
             foreach (var voce in zip.Entries)
             {
                 var file = Path.GetFullPath(Path.Combine(Nuovo, voce.FullName));
-                if (!file.StartsWith(radice, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Questo installer contiene un percorso non valido.");
+                if (!file.StartsWith(radice, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(T("Questo installer contiene un percorso non valido."));
                 if (file.EndsWith("\\")) continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 voce.ExtractToFile(file);
                 fatti += voce.Length;
-                Avanza("Copio i file", 0.05 + 0.75 * fatti / totale);
+                Avanza(T("Copio i file"), 0.05 + 0.75 * fatti / totale);
             }
         }
     }
@@ -114,8 +115,8 @@ sealed class Installazione
     {
         using (var p = Process.Start(new ProcessStartInfo(Path.Combine(Nuovo, Eseguibile), "--controllo") { UseShellExecute = false, WorkingDirectory = Nuovo }))
         {
-            if (!p.WaitForExit(60000)) { Tenta(p.Kill); throw new IOException("La nuova versione non risponde su questo PC: non ho cambiato nulla."); }
-            if (p.ExitCode != 0) throw new IOException($"La nuova versione non si avvia su questo PC (codice {p.ExitCode}): non ho cambiato nulla.");
+            if (!p.WaitForExit(60000)) { Tenta(p.Kill); throw new IOException(T("La nuova versione non risponde su questo PC: non ho cambiato nulla.")); }
+            if (p.ExitCode != 0) throw new IOException(T($"La nuova versione non si avvia su questo PC (codice {p.ExitCode}): non ho cambiato nulla."));
         }
     }
 
@@ -253,10 +254,10 @@ sealed class Installazione
     public void Disinstalla(bool ancheDati)
     {
         var voci = Installati().ToList();
-        if (!voci.Contains(Eseguibile, StringComparer.OrdinalIgnoreCase)) throw new IOException($"In questa cartella non trovo {Dati.Nome}:\n{Cartella}");
-        Avanza("Chiudo il programma", 0.1);
+        if (!voci.Contains(Eseguibile, StringComparer.OrdinalIgnoreCase)) throw new IOException(T($"In questa cartella non trovo {Dati.Nome}:\n{Cartella}"));
+        Avanza(T("Chiudo il programma"), 0.1);
         Chiudi(attendiUscita: false);
-        Avanza("Tolgo i collegamenti", 0.3);
+        Avanza(T("Tolgo i collegamenti"), 0.3);
         foreach (var dove in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory })
             Tenta(() =>
             {
@@ -270,7 +271,7 @@ sealed class Installazione
             using (var k = Registry.CurrentUser.OpenSubKey(ChiaveAvvio, writable: true)) k?.DeleteValue(Dati.IdTecnico, throwOnMissingValue: false);
         var registrata = Registrata;
 
-        Avanza("Tolgo i file del programma", 0.5);
+        Avanza(T("Tolgo i file del programma"), 0.5);
         // L'elenco per ultimo: se qualcosa si interrompe, si puo' ripetere.
         foreach (var v in voci.Where(v => !v.Equals(Elenco, StringComparison.OrdinalIgnoreCase))) Elimina(Path.Combine(Cartella, v));
         Elimina(Nuovo);
@@ -280,7 +281,7 @@ sealed class Installazione
         Elimina(Path.Combine(Cartella, Elenco));
         if (registrata) Registry.CurrentUser.DeleteSubKeyTree(ChiaveProgrammi, throwOnMissingSubKey: false);
         if (!Directory.EnumerateFileSystemEntries(Cartella).Any()) Tenta(() => Directory.Delete(Cartella));
-        Avanza("Fatto", 1);
+        Avanza(T("Fatto"), 1);
     }
 
     // ---- Attrezzi ----
@@ -325,4 +326,11 @@ sealed class Installazione
         try { azione(); }
         catch (Exception e) when (!(e is OutOfMemoryException)) { }
     }
+}
+
+namespace System.Runtime.CompilerServices
+{
+    /// <summary>Manca in .NET Framework, ma al compilatore basta trovarla: serve a T($"...") di Lingua.cs.</summary>
+    [AttributeUsage(AttributeTargets.Struct)]
+    sealed class InterpolatedStringHandlerAttribute : Attribute { }
 }

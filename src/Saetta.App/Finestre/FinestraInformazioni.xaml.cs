@@ -14,14 +14,14 @@ public partial class FinestraInformazioni : FinestraBase
     {
         _regia = regia;
         InitializeComponent();
-        Title = $"Informazioni su {Marchio.Nome}";
+        Title = T($"Informazioni su {Marchio.Nome}");
         Simbolo.Source = Icon;
         Nome.Text = Marchio.Nome;
         Installata.Text = Marchio.Versione;
-        Autore.Text = Marchio.Autore is { } autore ? $"Creato da {autore}" : "";
+        Autore.Text = Marchio.Autore is { } autore ? T($"Creato da {autore}") : "";
         Autore.Visibility = Marchio.Autore is null ? Visibility.Collapsed : Visibility.Visible;
         Pagina.Visibility = Marchio.Pagina is null ? Visibility.Collapsed : Visibility.Visible;
-        Licenza.Text = "Software libero con licenza GNU GPL versione 3, fornito senza alcuna garanzia. Chi lo ridistribuisce deve conservare la citazione dell'autore.";
+        Licenza.Text = T("Software libero con licenza GNU GPL versione 3, fornito senza alcuna garanzia. Chi lo ridistribuisce deve conservare la citazione dell'autore.");
         Loaded += async (_, _) => await ControllaAsync();
         Closed += (_, _) => _fine.Cancel();
     }
@@ -32,29 +32,29 @@ public partial class FinestraInformazioni : FinestraBase
         Annuncia(Esito, "");
         if (_regia.Aggiornamenti is not { } aggiornamenti)
         {
-            Annuncia(Disponibile, "Il programma non è ancora stato pubblicato");
+            Annuncia(Disponibile, T("Il programma non è ancora stato pubblicato"));
             return;
         }
-        Annuncia(Disponibile, "Controllo su GitHub…");
+        Annuncia(Disponibile, T("Controllo su GitHub…"));
         try
         {
             var ultimo = await aggiornamenti.UltimoAsync(_fine.Token);
-            if (ultimo is null) { Annuncia(Disponibile, "Nessuna versione pubblicata"); return; }
-            if (ultimo.Versione <= aggiornamenti.Installata) { Annuncia(Disponibile, $"{ultimo.Versione}, sei già aggiornato", "Riuscito"); return; }
+            if (ultimo is null) { Annuncia(Disponibile, T("Nessuna versione pubblicata")); return; }
+            if (ultimo.Versione <= aggiornamenti.Installata) { Annuncia(Disponibile, T($"{ultimo.Versione}, sei già aggiornato"), "Riuscito"); return; }
 
-            Annuncia(Disponibile, $"{ultimo.Versione}, più recente della tua", "Testo");
+            Annuncia(Disponibile, T($"{ultimo.Versione}, più recente della tua"), "Testo");
             Novita.Text = ultimo.Novita;
             RiquadroNovita.Visibility = ultimo.Novita.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (ultimo.Programma is null) { Annuncia(Esito, "Questa versione si scarica dalla pagina del progetto."); return; }
+            if (ultimo.Programma is null) { Annuncia(Esito, T("Questa versione si scarica dalla pagina del progetto.")); return; }
             _nuovo = ultimo;
             Aggiorna.Visibility = Visibility.Visible;
-            Annuncia(Esito, "Il programma si chiude, si aggiorna e si riapre. I download in corso ripartono da dove erano.");
+            Annuncia(Esito, T("Il programma si chiude, si aggiorna e si riapre. I download in corso ripartono da dove erano."));
         }
         catch (OperationCanceledException) { }
         catch (Exception e)
         {
             Registro.Errore("Controllo aggiornamenti", e);
-            Annuncia(Disponibile, "Non lo so");
+            Annuncia(Disponibile, T("Non lo so"));
             Annuncia(Esito, Errori.Testo(e), "Errore");
             Riprova.Visibility = Visibility.Visible;
         }
@@ -68,7 +68,7 @@ public partial class FinestraInformazioni : FinestraBase
         Aggiorna.IsEnabled = false;
         Avanzamento.Value = 0;
         Avanzamento.Visibility = Visibility.Visible;
-        Annuncia(Esito, "Scarico l'aggiornamento e ne controllo la firma.");
+        Annuncia(Esito, T("Scarico l'aggiornamento e ne controllo la firma."));
         try
         {
             var installatore = await aggiornamenti.ScaricaAsync(nuovo, _regia.CartellaAggiornamenti, new Progress<double>(v => Avanzamento.Value = v), _fine.Token);

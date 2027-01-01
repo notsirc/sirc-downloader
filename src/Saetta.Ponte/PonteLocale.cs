@@ -47,6 +47,8 @@ public sealed partial class PonteLocale : IPonte
     public int Porta => _porta;
     public Func<string, string, CancellationToken, Task<bool>>? ChiediCollegamento { get; set; }
     public Func<DownloadDalBrowser, Task<bool>>? RiceviDownload { get; set; }
+    /// <summary>Mette nella lingua di chi usa il programma gli errori che l'estensione mostra cosi' come arrivano.</summary>
+    public Func<string, string>? Traduci { get; init; }
 
     public IReadOnlyList<BrowserCollegato> Collegati() => _registro.Elenco();
 
@@ -182,7 +184,7 @@ public sealed partial class PonteLocale : IPonte
         }
         catch (ErroreHttp e)
         {
-            await ScriviAsync(flusso, e.Codice, new { errore = e.Message }, origine, e.RiprovaFraSecondi);
+            await ScriviAsync(flusso, e.Codice, new { errore = Traduci?.Invoke(e.Message) ?? e.Message }, origine, e.RiprovaFraSecondi);
         }
     }
 

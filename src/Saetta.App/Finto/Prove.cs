@@ -1,6 +1,7 @@
 #if FINTO
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -8,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using Saetta.Contratti;
 
@@ -105,12 +107,17 @@ public static class Prove
 
     private static async Task TutteAsync()
     {
+        App.ApplicaLingua("Italiano"); // Le prove leggono i testi italiani, qualunque sia la lingua di Windows.
         ProveTesti();
+        ProveLingua();
         ProveLink();
         ProveContrasto();
         await ProveIstanza();
         await ProveFlussi();
         await ProveFinestra();
+        await ProveCambioLingua();
+        await ProveRidotta();
+        await ProveVeglia();
         await ProveRiposo();
         await ProveAggiornamenti();
         await ProveFluidita();
@@ -142,6 +149,44 @@ public static class Prove
         Verifica("disco pieno detto in italiano", Errori.Testo(new IOException("There is not enough space on the disk.", unchecked((int)0x80070070))).Contains("pieno"));
         Uguale("errore del motore riportato com'e'", "Tutte le porte sono occupate.", Errori.Testo(new IOException("Tutte le porte sono occupate.")));
         Verifica("errore di sistema non mostrato grezzo", !Errori.Testo(new NullReferenceException("Object reference")).Contains("Object"));
+    }
+
+    private static void ProveLingua()
+    {
+        var (it, en, fr, gb) = (CultureInfo.GetCultureInfo("it-IT"), CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("fr-FR"), CultureInfo.GetCultureInfo("en-GB"));
+        string Dopo(string scelta, CultureInfo windows, CultureInfo formati) { Lingua.Imposta(scelta, windows, formati); return $"{T("Annulla")} {Cultura.Name}"; }
+        Uguale("lingua: Windows italiano", "Annulla it-IT", Dopo("Sistema", it, it));
+        Uguale("lingua: Windows inglese", "Cancel en-US", Dopo("Sistema", en, en));
+        Uguale("lingua: inglese con i formati britannici", "Cancel en-GB", Dopo("Sistema", en, gb));
+        Uguale("lingua: le altre usano l'inglese", "Cancel en-US", Dopo("Sistema", fr, fr));
+        Uguale("lingua: scelta a mano, italiano", "Annulla it-IT", Dopo("Italiano", en, en));
+        Uguale("lingua: scelta a mano, inglese", "Cancel en-US", Dopo("English", it, it));
+        var strano = "a {0} b.zip"; // Le graffe in un nome non devono confondere la traduzione.
+        Uguale("inglese: parti variabili", "Remove “a {0} b.zip” from the list?", T($"Togliere «{strano}» dall'elenco?"));
+        Uguale("inglese: numeri", "1.5 KB", Formato.Dimensione(1536.0).Replace('\u00A0', ' '));
+        Uguale("inglese: tempo", "2 d 3 h", Formato.Tempo(TimeSpan.FromHours(51)).Replace('\u00A0', ' '));
+        Uguale("inglese: tasti di scelta rapida", "_Add", T("A_ggiungi"));
+        foreach (var testo in new[] { "No limit", "None", "Nessun limite", "0", "" }) Verifica($"inglese: limite «{testo}»", Formato.LeggiLimite(testo, out var nessuno) && nessuno == 0);
+        Verifica("inglese: limite rilegge se stesso", Formato.LeggiLimite(Formato.Limite(2_621_440), out var stesso) && stesso == 2_621_440);
+        foreach (var (messaggio, atteso) in new[]
+        {
+            ("Connessione interrotta.", "Connection lost."),
+            ("Il server ha un problema temporaneo (502). Riprovo tra 8 s.", "The server has a temporary problem (502). Retrying in 8 s."),
+            ("Spazio insufficiente: servono ancora 1,5 GB, liberi 440 MB. I byte già scaricati sono al sicuro.", "Not enough space: 1.5 GB more needed, 440 MB free. The bytes already downloaded are safe."),
+            ("Sul server c'è un file diverso: era di 1.234.567 byte, ora è di 89.", "There is a different file on the server: it was 1,234,567 bytes, now it is 89."),
+            ("Impossibile importare: Il server non risponde.", "Can't import: The server is not responding."),
+            ("Connessione interrotta. Lo stato del download non si può salvare: controlla la cartella dati e lo spazio libero.", "Connection lost. The state of the download can't be saved: check the data folder and the free space."),
+            ("Dati non validi: il corpo.", "Invalid data: the body."),
+            ("Un testo mai visto {0}.", "Un testo mai visto {0}."),
+            ("", ""),
+        }) Uguale($"inglese: messaggio del motore «{messaggio}»", atteso, Messaggio(messaggio));
+        Uguale("inglese: errore del motore", "The address is not valid: it must start with http:// or https://.", Errori.Testo(new ArgumentException("L'indirizzo non è valido: deve iniziare con http:// o https://.", "url")));
+        const string note = "## Italiano\r\n- Una **novità**\r\n\r\n## English\r\n- Something *new*\r\n";
+        Uguale("inglese: solo le novita' inglesi", "• Something *new*", Aggiornamenti.Pulite(note));
+        App.ApplicaLingua("Italiano");
+        Uguale("italiano: solo le novita' italiane", "• Una novità", Aggiornamenti.Pulite(note));
+        Uguale("italiano: testo com'e' scritto", "Togliere 3 download dall'elenco?", T($"Togliere {3} download dall'elenco?"));
+        Uguale("italiano: messaggio del motore com'e' scritto", "Connessione interrotta.", Messaggio("Connessione interrotta."));
     }
 
     private static void ProveLink()
@@ -562,6 +607,157 @@ public static class Prove
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool PostMessage(IntPtr finestra, int messaggio, IntPtr w, IntPtr l);
 
+    private static async Task ProveCambioLingua()
+    {
+        var motore = new MotoreFinto();
+        var regia = new Regia(motore, new PonteFinto(), StatoInterfaccia.Carica(null), Application.Current.Dispatcher, () => { });
+        await regia.AvviaAsync(ridotto: false, mostraIcona: false);
+        T In<T>(Window dove, string nome) where T : class => dove.FindName(nome) as T ?? throw new InvalidOperationException("Manca " + nome);
+        // Le impostazioni sono una finestra modale: si compila e si chiude da un altro turno del dispatcher.
+        async Task Scegli(int lingua, Action<FinestraImpostazioni>? altro = null)
+        {
+            _ = Application.Current.Dispatcher.BeginInvoke(regia.ApriImpostazioni);
+            await Finche(() => Aperta<FinestraImpostazioni>() is { IsLoaded: true });
+            var f = Aperta<FinestraImpostazioni>()!;
+            In<ComboBox>(f, "ScegliLingua").SelectedIndex = lingua;
+            altro?.Invoke(f);
+            Premi(In<Button>(f, "Salva"));
+            await Finche(() => Aperta<FinestraImpostazioni>() is null);
+            await Respira(150);
+        }
+
+        var elenco = In<ListView>(regia.Finestra!, "Elenco");
+        var scelta = regia.Elenco.Voci.First(v => v.Stato == StatoDownload.InAttesa);
+        elenco.SelectedItem = scelta;
+        regia.ApriRinnovo(regia.Elenco.Voci.First(v => v.Stato == StatoDownload.LinkScaduto));
+        var prima = regia.Finestra;
+        await Scegli(2);
+        Verifica("lingua: la finestra rinasce in inglese", !ReferenceEquals(prima, regia.Finestra) && Equals(In<Button>(regia.Finestra!, "Aggiungi").Content, "_Add") && Application.Current.Windows.OfType<FinestraPrincipale>().Count() == 1);
+        Verifica("lingua: la selezione resta", ReferenceEquals(In<ListView>(regia.Finestra!, "Elenco").SelectedItem, scelta));
+        Uguale("lingua: stati gia' in elenco tradotti", "Waiting", scelta.StatoTesto);
+        Uguale("lingua: messaggi gia' in elenco tradotti", "The server is not responding. Retrying in 20 s.", scelta.Sotto);
+        Verifica("lingua: le altre finestre restano aperte", Aperta<FinestraRinnovo>() is { Owner: not null });
+        Uguale("lingua: scelta ricordata", "English", regia.StatoInterfaccia.Lingua);
+        Aperta<FinestraRinnovo>()!.Close();
+        regia.ApriInformazioni();
+        Verifica("lingua: le finestre nuove nascono in inglese", Aperta<FinestraInformazioni>()!.Title.StartsWith("About "));
+        Aperta<FinestraInformazioni>()!.Close();
+
+        prima = regia.Finestra;
+        await Scegli(2, f =>
+        {
+            Verifica("energia: tutte accese all'inizio", new[] { "TieniSveglio", "ABatteria", "InAttesa" }.All(n => In<CheckBox>(f, n).IsChecked == true));
+            In<CheckBox>(f, "TieniSveglio").IsChecked = false;
+            Verifica("energia: spenta la prima, le altre non si toccano", !In<CheckBox>(f, "ABatteria").IsEnabled && !In<CheckBox>(f, "InAttesa").IsEnabled);
+            In<CheckBox>(f, "TieniSveglio").IsChecked = true;
+            In<CheckBox>(f, "InAttesa").IsChecked = false;
+        });
+        Verifica("lingua non cambiata: la finestra resta la stessa", ReferenceEquals(prima, regia.Finestra));
+        Verifica("energia: scelte ricordate", regia.StatoInterfaccia is { TieniSveglio: true, SveglioABatteria: true, SveglioInAttesa: false });
+        foreach (var batteria in new[] { true, false })
+        {
+            var f = new FinestraImpostazioni(regia, batteria);
+            f.Show();
+            Verifica($"energia: PC {(batteria ? "con" : "senza")} batteria", In<CheckBox>(f, "ABatteria").IsEnabled == batteria && In<CheckBox>(f, "InAttesa").IsEnabled && In<TextBlock>(f, "NotaBatteria").Text.Contains("no battery") != batteria);
+            f.Close();
+        }
+        await Scegli(1);
+        Verifica("lingua: si torna in italiano", Equals(In<Button>(regia.Finestra!, "Aggiungi").Content, "A_ggiungi") && scelta.StatoTesto == "In attesa");
+        regia.Finestra!.ChiudiDavvero();
+        regia.Elenco.Dispose();
+        await motore.DisposeAsync();
+    }
+
+    private static async Task ProveRidotta()
+    {
+        var motore = new MotoreFinto();
+        var regia = new Regia(motore, new PonteFinto(), StatoInterfaccia.Carica(null), Application.Current.Dispatcher, () => { });
+        await regia.AvviaAsync(ridotto: false, mostraIcona: false);
+        var f = regia.Finestra!;
+        var velocita = (TextBlock)f.FindName("Velocita");
+        await Respira(400);
+        f.WindowState = WindowState.Minimized;
+        await Respira(100);
+        var passaggi = 0;
+        void Conta() => passaggi++;
+        regia.Elenco.Aggiornato += Conta;
+        Verifica("ridotta a icona: l'elenco rallenta", !regia.Elenco.InVista);
+        var ferma = velocita.Text;
+        await Respira(2600);
+        Verifica("ridotta a icona: circa un passaggio al secondo", passaggi is >= 1 and <= 4, $"{passaggi} in 2,6 s");
+        Uguale("ridotta a icona: la finestra non si riscrive", ferma, velocita.Text);
+        Verifica("ridotta a icona: l'icona nella barra va avanti", f.TaskbarItemInfo is { ProgressState: TaskbarItemProgressState.Normal, ProgressValue: > 0 });
+        var fermo = regia.Elenco.Voci.First(v => v.Stato == StatoDownload.InPausa);
+        await motore.AvviaAsync(fermo.Id);
+        velocita.Text = "";
+        f.WindowState = WindowState.Normal;
+        Verifica("ripristinata: aggiornata subito", regia.Elenco.InVista && fermo.Stato == StatoDownload.InCorso && velocita.Text.Length > 0);
+
+        // L'icona diventa rossa solo se qualcosa si ferma mentre la finestra non e' davanti, e torna normale appena la si guarda.
+        Verifica("barra: gli errori di ieri non la colorano", !regia.ServeUtente);
+        await motore.Forza(fermo.Id, StatoDownload.LinkScaduto);
+        await Finche(() => regia.ServeUtente);
+        Verifica("barra: rossa se un download aspetta l'utente", f.TaskbarItemInfo.ProgressState == TaskbarItemProgressState.Error);
+        regia.Visto();
+        f.Riepiloga();
+        Verifica("barra: normale dopo aver guardato", f.TaskbarItemInfo.ProgressState == TaskbarItemProgressState.Normal);
+        regia.Elenco.Aggiornato -= Conta;
+        f.ChiudiDavvero();
+        regia.Elenco.Dispose();
+        await motore.DisposeAsync();
+
+        static VoceVista Voce(StatoDownload stato, long scaricati, long? dimensione) =>
+            new(new VoceDownload { Id = Guid.NewGuid(), Url = "https://a.example/x", NomeFile = "x", Cartella = "D:\\", Dimensione = dimensione, Scaricati = scaricati, Stato = stato });
+        Uguale("barra: niente al lavoro", (TaskbarItemProgressState.None, 0.0), FinestraPrincipale.Avanzamento([Voce(StatoDownload.InPausa, 5, 10), Voce(StatoDownload.Completato, 10, 10)], false));
+        Uguale("barra: somma dei download al lavoro", (TaskbarItemProgressState.Normal, 0.25), FinestraPrincipale.Avanzamento([Voce(StatoDownload.InCorso, 100, 200), Voce(StatoDownload.InCoda, 0, 200), Voce(StatoDownload.InPausa, 90, 100), Voce(StatoDownload.InCorso, 50, null)], false));
+        Uguale("barra: dimensione sconosciuta", (TaskbarItemProgressState.Indeterminate, 0.0), FinestraPrincipale.Avanzamento([Voce(StatoDownload.InCorso, 100, null)], false));
+        Uguale("barra: serve l'utente, niente al lavoro", (TaskbarItemProgressState.Error, 1.0), FinestraPrincipale.Avanzamento([Voce(StatoDownload.LinkScaduto, 5, 10)], true));
+        Uguale("barra: serve l'utente, altri al lavoro", (TaskbarItemProgressState.Error, 0.5), FinestraPrincipale.Avanzamento([Voce(StatoDownload.LinkScaduto, 5, 10), Voce(StatoDownload.InCorso, 5, 10)], true));
+    }
+
+    [DllImport("powrprof.dll")]
+    private static extern int CallNtPowerInformation(int che, IntPtr dentro, int quantoDentro, out uint fuori, int quantoFuori);
+
+    private static async Task ProveVeglia()
+    {
+        var poco = TimeSpan.FromMinutes(9);
+        var tanto = TimeSpan.FromMinutes(11);
+        foreach (var (nome, atteso, scelte, alLavoro, batteria, senzaDati) in new (string, bool, Veglia.Scelte, bool, bool, TimeSpan)[]
+        {
+            ("tutto acceso, a batteria, attesa lunga", true, new(true, true, true), true, true, tanto),
+            ("nessun download al lavoro", false, new(true, true, true), false, false, poco),
+            ("opzione spenta", false, new(false, true, true), true, false, poco),
+            ("senza batteria nelle scelte, a corrente", true, new(true, false, true), true, false, tanto),
+            ("senza batteria nelle scelte, a batteria", false, new(true, false, true), true, true, poco),
+            ("senza attese, pochi minuti", true, new(true, true, false), true, true, poco),
+            ("senza attese, dopo dieci minuti", false, new(true, true, false), true, false, tanto),
+        }) Uguale($"sveglio: {nome}", atteso, Veglia.Serve(scelte, alLavoro, batteria, senzaDati));
+
+        var (lavora, riceve, aBatteria) = (false, false, false);
+        var s = new Veglia.Scelte(true, false, true);
+        using (var veglia = new Veglia(Application.Current.Dispatcher, () => (lavora, riceve), () => s, () => aBatteria))
+        {
+            veglia.Aggiorna();
+            Verifica("sveglio: a riposo nessuna richiesta a Windows", !veglia.Sveglio);
+            (lavora, riceve) = (true, true);
+            veglia.Aggiorna();
+            CallNtPowerInformation(16 /* SystemExecutionState */, IntPtr.Zero, 0, out var stato, 4);
+            Verifica("sveglio: Windows accetta la richiesta", veglia.Sveglio && (stato & 1) != 0, $"stato {stato:X}");
+            aBatteria = true;
+            veglia.Aggiorna();
+            Verifica("sveglio: staccato l'alimentatore la richiesta si ritira", !veglia.Sveglio);
+            s = new(true, true, true);
+            veglia.Aggiorna();
+            Verifica("sveglio: la scelta nuova vale subito", veglia.Sveglio);
+            lavora = riceve = false;
+            veglia.Aggiorna();
+            Verifica("sveglio: finiti i download la richiesta si ritira", !veglia.Sveglio);
+            lavora = true;
+            veglia.Aggiorna();
+        }
+        await Respira();
+    }
+
     private static async Task ProveRiposo()
     {
         var alLavoro = true;
@@ -587,6 +783,24 @@ public static class Prove
         riposo.Ricomincia();
         await Finche(() => riposo.Volte > 1);
         Uguale("memoria: restituita di nuovo al riposo seguente", 2, riposo.Volte);
+
+        // Un download che aspetta un server: i tentativi durano un attimo e non avvisano che qualcosa si muove.
+        alLavoro = true;
+        riposo.Ricomincia();
+        await Respira(400);
+        alLavoro = false;
+        await Finche(() => riposo.Volte > 2);
+        alLavoro = true;
+        await Respira(400);
+        alLavoro = false;
+        await Respira(400);
+        Uguale("memoria: una volta sola per attesa, non a ogni tentativo", 3, riposo.Volte);
+        finestra = new FinestraLimite("prova", 0) { WindowState = WindowState.Minimized };
+        finestra.Show();
+        riposo.Ricomincia();
+        await Finche(() => riposo.Volte > 3);
+        Uguale("memoria: restituita anche con la finestra ridotta a icona", 4, riposo.Volte);
+        finestra.Close();
     }
 
     private static async Task ProveAggiornamenti()

@@ -11,7 +11,7 @@ public static class Sistema
     /// <summary>L'apertura passa dalla shell, cosi' SmartScreen controlla i programmi scaricati.</summary>
     public static void ApriFile(string percorso)
     {
-        if (!File.Exists(percorso)) throw new IOException($"Il file non è più al suo posto:\n{percorso}\nForse è stato spostato, rinominato o eliminato.");
+        if (!File.Exists(percorso)) throw new IOException(T($"Il file non è più al suo posto:\n{percorso}\nForse è stato spostato, rinominato o eliminato."));
         Lancia(new ProcessStartInfo(percorso) { UseShellExecute = true });
     }
 
@@ -20,13 +20,13 @@ public static class Sistema
         var cartella = Path.GetDirectoryName(percorsoFile);
         if (File.Exists(percorsoFile)) Lancia(new ProcessStartInfo("explorer.exe", $"/select,\"{percorsoFile}\""));
         else if (Directory.Exists(cartella)) Lancia(new ProcessStartInfo(cartella) { UseShellExecute = true });
-        else throw new IOException($"La cartella non esiste più:\n{cartella}");
+        else throw new IOException(T($"La cartella non esiste più:\n{cartella}"));
     }
 
     /// <summary>Apre nel browser predefinito. Solo http/https: un altro schema potrebbe avviare un programma.</summary>
     public static void ApriPagina(string indirizzo)
     {
-        if (!Collegamenti.Valido(indirizzo)) throw new ArgumentException("La pagina di origine non è un indirizzo web valido.");
+        if (!Collegamenti.Valido(indirizzo)) throw new ArgumentException(T("La pagina di origine non è un indirizzo web valido."));
         Lancia(new ProcessStartInfo(new Uri(indirizzo).AbsoluteUri) { UseShellExecute = true });
     }
 
@@ -50,7 +50,7 @@ public static class Sistema
         var codice = SHFileOperation(ref operazione);
         if (operazione.Annullata) throw new OperationCanceledException();
         if (codice != 0 || File.Exists(percorso))
-            throw new IOException($"Non riesco a spostare nel Cestino:\n{percorso}\nForse è aperto in un altro programma. Il download resta in elenco.");
+            throw new IOException(T($"Non riesco a spostare nel Cestino:\n{percorso}\nForse è aperto in un altro programma. Il download resta in elenco."));
 #endif
     }
 
@@ -75,6 +75,7 @@ public static class Sistema
     {
         var avvio = new ProcessStartInfo(installatore);
         avvio.ArgumentList.Add("/aggiorna");
+        avvio.ArgumentList.Add(Lingua.Inglese ? "/lingua:en" : "/lingua:it"); // Un installer che non la conosce la ignora.
         avvio.ArgumentList.Add("/cartella:" + Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
         Lancia(avvio);
     }

@@ -20,12 +20,12 @@ public static class CampiComuni
     public static void Connessioni(ComboBox campo, int valore)
     {
         campo.ItemsSource = new[] { "1", "2", "4", "8", "16", "32", "64", "128", "256" };
-        campo.Text = valore.ToString(Formato.Italiano);
+        campo.Text = valore.ToString(Lingua.Cultura);
     }
 
     public static void Limiti(ComboBox campo, long? valore = null)
     {
-        campo.ItemsSource = new[] { "Nessun limite", "512 KB/s", "1 MB/s", "2 MB/s", "5 MB/s", "10 MB/s", "25 MB/s" };
+        campo.ItemsSource = new[] { T("Nessun limite"), "512 KB/s", "1 MB/s", "2 MB/s", "5 MB/s", "10 MB/s", "25 MB/s" };
         campo.Text = Formato.Limite(valore);
     }
 
@@ -35,15 +35,15 @@ public static class CampiComuni
     public static void NotaConnessioni(TextBlock nota, ComboBox campo)
     {
         var valide = LeggiConnessioni(campo.Text, out var quante);
-        nota.Text = !valide ? "Da 1 a 256."
-            : quante > 32 ? "Oltre 32 serve di rado, e alcuni server bloccano o rallentano chi ne apre così tante. Se succede, scendo da solo."
-            : "Da 8 a 16 vanno bene quasi sempre. Oltre 32 serve di rado e alcuni server bloccano.";
+        nota.Text = !valide ? T("Da 1 a 256.")
+            : quante > 32 ? T("Oltre 32 serve di rado, e alcuni server bloccano o rallentano chi ne apre così tante. Se succede, scendo da solo.")
+            : T("Da 8 a 16 vanno bene quasi sempre. Oltre 32 serve di rado e alcuni server bloccano.");
         nota.SetResourceReference(TextBlock.ForegroundProperty, !valide || quante > 32 ? "Attenzione" : "TestoTenue");
     }
 
     public static void Sfoglia(Window proprietario, ComboBox campo)
     {
-        var scelta = new OpenFolderDialog { Title = "Scegli la cartella di destinazione" };
+        var scelta = new OpenFolderDialog { Title = T("Scegli la cartella di destinazione") };
         if (Directory.Exists(campo.Text)) scelta.InitialDirectory = campo.Text;
         if (scelta.ShowDialog(proprietario) == true) campo.Text = scelta.FolderName;
     }

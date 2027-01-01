@@ -56,14 +56,14 @@ public static class Errori
         // Codice di Windows (0x8007xxxx): il messaggio lo da' Windows, nella lingua dell'utente.
         IOException when (e.HResult & 0xFFFF0000) == 0x80070000 => (e.HResult & 0xFFFF) switch
         {
-            39 or 112 => "Il disco è pieno. Libera spazio e riprova.",
-            32 or 33 => "Il file è in uso da un altro programma. Chiudilo e riprova.",
+            39 or 112 => T("Il disco è pieno. Libera spazio e riprova."),
+            32 or 33 => T("Il file è in uso da un altro programma. Chiudilo e riprova."),
             var codice => System.Runtime.InteropServices.Marshal.GetPInvokeErrorMessage(codice).Trim(),
         },
-        ArgumentException { ParamName: { } nome } a => a.Message.Replace($" (Parameter '{nome}')", ""),
-        ArgumentException or IOException or InvalidOperationException or TimeoutException => e.Message,
-        UnauthorizedAccessException => "Windows non permette di accedere a questo file o a questa cartella.",
-        System.ComponentModel.Win32Exception => "Windows non è riuscito ad aprirlo. Forse manca un programma associato a questo tipo di file.",
-        _ => "Si è verificato un problema imprevisto. I byte già scaricati restano su disco.",
+        ArgumentException { ParamName: { } nome } a => Messaggio(a.Message.Replace($" (Parameter '{nome}')", "")),
+        ArgumentException or IOException or InvalidOperationException or TimeoutException => Messaggio(e.Message),
+        UnauthorizedAccessException => T("Windows non permette di accedere a questo file o a questa cartella."),
+        System.ComponentModel.Win32Exception => T("Windows non è riuscito ad aprirlo. Forse manca un programma associato a questo tipo di file."),
+        _ => T("Si è verificato un problema imprevisto. I byte già scaricati restano su disco."),
     };
 }

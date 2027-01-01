@@ -16,6 +16,7 @@ public sealed class Regia
     private readonly AreaNotifica _area;
     private readonly Action _primaDiUscire;
     private readonly Riposo _riposo;
+    private readonly Veglia _veglia;
     private readonly Dictionary<Guid, FinestraRinnovo> _rinnovi = [];
     /// <summary>
     /// Accettati dal ponte e non ancora visti dall'interfaccia. Dal momento in cui il browser riceve "true" il download e' nostro:
@@ -32,6 +33,8 @@ public sealed class Regia
     private OrecchioAppunti? _orecchio;
     private FinestraPrincipale.Aspetto? _aspetto;
     private volatile bool _inUscita;
+    /// <summary>Dall'ultimo passaggio e' successo qualcosa, oltre ai tentativi di chi aspetta un server o la rete.</summary>
+    private bool _movimento;
 
     public IMotore Motore { get; }
     public IPonte Ponte { get; }
@@ -39,9 +42,12 @@ public sealed class Regia
     public StatoInterfaccia StatoInterfaccia { get; }
     public Impostazioni Impostazioni => Motore.Impostazioni;
     /// <summary>Spiegazione da mostrare se i browser non possono collegarsi; null se va tutto bene.</summary>
-    public string? ProblemaPonte { get; private set; }
+    public string? ProblemaPonte => _guastoPonte is null ? null : T($"I browser non possono collegarsi. {Errori.Testo(_guastoPonte)}");
+    private Exception? _guastoPonte;
     /// <summary>null quando il programma sta solo vicino all'orologio: chiudendola si distrugge, per non occupare memoria.</summary>
     public FinestraPrincipale? Finestra { get; private set; }
+    /// <summary>Un download si e' fermato e aspetta una scelta mentre la finestra non era davanti: l'icona nella barra diventa rossa.</summary>
+    public bool ServeUtente { get; private set; }
     /// <summary>null finche' il programma non e' pubblicato.</summary>
     public Aggiornamenti? Aggiornamenti { get; internal set; } =
         Marchio.Repository is { } repository && Marchio.ChiavePubblica is { } chiave ? new(repository, chiave) : null;
@@ -55,7 +61,9 @@ public sealed class Regia
         _dispatcher = dispatcher;
         _primaDiUscire = primaDiUscire;
         Elenco = new ElencoVista(motore, dispatcher);
-        _riposo = new Riposo(dispatcher, () => Elenco.Voci.Any(v => v.InMoto));
+        _riposo = new Riposo(dispatcher, () => Elenco.Voci.Any(v => v.InMoto && v.Stato != StatoDownload.InAttesa));
+        _veglia = new Veglia(dispatcher, () => (Elenco.Voci.Any(v => v.InMoto), Elenco.Voci.Any(v => v.Trasferisce)),
+            () => new(stato.TieniSveglio, stato.SveglioABatteria, stato.SveglioInAttesa));
         FinestraBase.UnaChiusa += _riposo.Ricomincia;
         Elenco.CambioStato += SuCambioStato;
         Elenco.Aggiornato += SuAggiornato;
@@ -91,8 +99,9 @@ public sealed class Regia
         catch (Exception e)
         {
             Registro.Errore("Avvio ponte", e);
-            ProblemaPonte = "I browser non possono collegarsi. " + Errori.Testo(e);
+            _guastoPonte = e;
         }
+        _movimento = true;
         SuAggiornato();
     }
 
@@ -104,7 +113,7 @@ public sealed class Regia
         catch (Exception e)
         {
             Registro.Errore(cosa, e);
-            Dialogo.Avvisa(Finestra, "Operazione non riuscita", Errori.Testo(e));
+            Dialogo.Avvisa(Finestra, T("Operazione non riuscita"), Errori.Testo(e));
         }
     }
 
@@ -124,9 +133,15 @@ public sealed class Regia
     private FinestraPrincipale CreaFinestra()
     {
         if (Finestra is not null) return Finestra;
-        Elenco.Passaggio();
         Elenco.InVista = true;
         return Finestra = new FinestraPrincipale(this, _aspetto);
+    }
+
+    /// <summary>Ridotta a icona la finestra esiste ma nessuno la guarda: ritmo calmo e memoria come vicino all'orologio.</summary>
+    public void SuRiduzione(bool ridotta)
+    {
+        Elenco.InVista = !ridotta;
+        if (ridotta) _riposo.Ricomincia();
     }
 
     public void SecondoAvvio(Argomenti argomenti)
@@ -147,6 +162,9 @@ public sealed class Regia
         if (!Elenco.Vista.Contains(voce)) Elenco.Filtra(Filtro.Tutti);
         _aspetto = (_aspetto ?? new([], [], 0, null)) with { Scelte = [id] };
     }
+
+    /// <summary>L'utente ha la finestra davanti: cio' che doveva vedere l'ha visto.</summary>
+    public void Visto() => ServeUtente = false;
 
     private void Proprietario(Window finestra)
     {
@@ -184,8 +202,23 @@ public sealed class Regia
         if (_impostazioni is not null) { _impostazioni.Activate(); return; }
         _impostazioni = new FinestraImpostazioni(this);
         Proprietario(_impostazioni);
+        var lingua = StatoInterfaccia.Lingua;
         _impostazioni.ShowDialog();
         _impostazioni = null;
+        if (StatoInterfaccia.Lingua != lingua && !_inUscita) CambiaLingua();
+    }
+
+    /// <summary>Senza riavviare: una finestra legge i testi quando nasce, quindi la principale rinasce identica nell'altra lingua.</summary>
+    private void CambiaLingua()
+    {
+        App.ApplicaLingua(StatoInterfaccia.Lingua);
+        foreach (var v in Elenco.Voci) v.Rileggi();
+        _area.Traduci();
+        SuAggiornato();
+        if (Finestra is null) return;
+        foreach (var w in Finestra.OwnedWindows.Cast<Window>().ToList()) w.Owner = null;
+        Finestra.ChiudiDavvero();
+        MostraFinestra();
     }
 
     public void ApriInformazioni()
@@ -235,7 +268,7 @@ public sealed class Regia
     {
         if (voce.Finito) Esegui("Apertura file", () => { Sistema.ApriFile(voce.Voce.PercorsoFinale); return Task.CompletedTask; });
         else if (voce.Stato == StatoDownload.LinkScaduto) ApriRinnovo(voce);
-        else Dialogo.Avvisa(Finestra, "Il file non è ancora completo", $"«{voce.Nome}» si potrà aprire a download finito.");
+        else Dialogo.Avvisa(Finestra, T("Il file non è ancora completo"), T($"«{voce.Nome}» si potrà aprire a download finito."));
     }
 
     public void ApriCartella(VoceVista voce) => Esegui("Apertura cartella", () =>
@@ -249,7 +282,7 @@ public sealed class Regia
     {
         if (testo.Length == 0) return;
         _copiatoDaNoi = testo;
-        if (!Appunti.Copia(testo)) Dialogo.Avvisa(Finestra, "Link non copiato", "Un altro programma sta usando gli appunti. Riprova tra un momento.");
+        if (!Appunti.Copia(testo)) Dialogo.Avvisa(Finestra, T("Link non copiato"), T("Un altro programma sta usando gli appunti. Riprova tra un momento."));
     }
 
     public void Rimuovi(IReadOnlyList<VoceVista> voci)
@@ -258,13 +291,14 @@ public sealed class Regia
         var finiti = voci.Count(v => v.Finito);
         var incompleti = voci.Where(v => !v.Finito).ToList();
         var persi = incompleti.Sum(v => v.Voce.Scaricati);
-        var titolo = voci.Count == 1 ? $"Togliere «{voci[0].Nome}» dall'elenco?" : $"Togliere {voci.Count} download dall'elenco?";
-        var testo = incompleti.Count == 0 ? (finiti == 1 ? "Il file scaricato resta nella sua cartella." : "I file scaricati restano nelle loro cartelle.")
-            : persi == 0 ? "Non c'è ancora nulla su disco."
-            : incompleti.Count == 1 && voci.Count == 1 ? $"Non è completo: i {Formato.Dimensione(persi)} già scaricati vengono eliminati."
-            : $"{Formato.Plurale(incompleti.Count, "non è completo", "non sono completi")}: {Formato.Dimensione(persi)} già scaricati vengono eliminati.{(finiti > 0 ? " I file completi restano nelle loro cartelle." : "")}";
-        var opzione = finiti == 0 ? null : finiti == 1 ? "Sposta anche il file nel Cestino" : $"Sposta nel Cestino anche i {finiti} file completi";
-        var (scelta, elimina) = Dialogo.Chiedi(Finestra, titolo, testo, ["Rimuovi", "Annulla"], opzione);
+        var titolo = voci.Count == 1 ? T($"Togliere «{voci[0].Nome}» dall'elenco?") : T($"Togliere {voci.Count} download dall'elenco?");
+        var testo = incompleti.Count == 0 ? (finiti == 1 ? T("Il file scaricato resta nella sua cartella.") : T("I file scaricati restano nelle loro cartelle."))
+            : persi == 0 ? T("Non c'è ancora nulla su disco.")
+            : incompleti.Count == 1 && voci.Count == 1 ? T($"Non è completo: i {Formato.Dimensione(persi)} già scaricati vengono eliminati.")
+            : (incompleti.Count == 1 ? T($"1 non è completo: {Formato.Dimensione(persi)} già scaricati vengono eliminati.") : T($"{incompleti.Count} non sono completi: {Formato.Dimensione(persi)} già scaricati vengono eliminati."))
+                + (finiti > 0 ? " " + T("I file completi restano nelle loro cartelle.") : "");
+        var opzione = finiti == 0 ? null : finiti == 1 ? T("Sposta anche il file nel Cestino") : T($"Sposta nel Cestino anche i {finiti} file completi");
+        var (scelta, elimina) = Dialogo.Chiedi(Finestra, titolo, testo, [T("Rimuovi"), T("Annulla")], opzione);
         if (scelta != 0) return;
         foreach (var v in voci)
             Esegui("Rimozione", async () =>
@@ -277,10 +311,10 @@ public sealed class Regia
 
     public bool ConfermaRicomincia(VoceVista voce)
     {
-        var testo = voce.Finito ? "Il file viene scaricato di nuovo da zero."
-            : voce.Voce.Scaricati > 0 ? $"I {Formato.Dimensione(voce.Voce.Scaricati)} già scaricati vengono buttati e si riparte da zero. Non si può annullare."
-            : "Il download riparte dall'inizio.";
-        return Dialogo.Chiedi(Finestra, $"Ricominciare «{voce.Nome}»?", testo, ["Ricomincia da zero", "Annulla"]).Scelta == 0;
+        var testo = voce.Finito ? T("Il file viene scaricato di nuovo da zero.")
+            : voce.Voce.Scaricati > 0 ? T($"I {Formato.Dimensione(voce.Voce.Scaricati)} già scaricati vengono buttati e si riparte da zero. Non si può annullare.")
+            : T("Il download riparte dall'inizio.");
+        return Dialogo.Chiedi(Finestra, T($"Ricominciare «{voce.Nome}»?"), testo, [T("Ricomincia da zero"), T("Annulla")]).Scelta == 0;
     }
 
     public void Ricomincia(VoceVista voce)
@@ -294,7 +328,7 @@ public sealed class Regia
     {
         var modificabili = voci.Where(v => !v.Finito).ToList();
         if (modificabili.Count == 0) return;
-        var finestra = new FinestraLimite(modificabili.Count == 1 ? modificabili[0].Nome : $"{modificabili.Count} download, un limite per ciascuno", modificabili[0].Voce.LimiteBytesAlSecondo);
+        var finestra = new FinestraLimite(modificabili.Count == 1 ? modificabili[0].Nome : T($"{modificabili.Count} download, un limite per ciascuno"), modificabili[0].Voce.LimiteBytesAlSecondo);
         Proprietario(finestra);
         if (finestra.ShowDialog() != true) return;
         long? valore = finestra.Valore > 0 ? finestra.Valore : null;
@@ -303,9 +337,9 @@ public sealed class Regia
 
     public void CambiaLimiteTotale()
     {
-        var finestra = new FinestraLimite("Tutti i download insieme", Impostazioni.LimiteBytesAlSecondo);
+        var finestra = new FinestraLimite(T("Tutti i download insieme"), Impostazioni.LimiteBytesAlSecondo);
         Proprietario(finestra);
-        if (finestra.ShowDialog() == true) Esegui("Limite totale", () => SalvaImpostazioniAsync(Impostazioni with { LimiteBytesAlSecondo = finestra.Valore }));
+        if (finestra.ShowDialog() == true) Esegui("Limite globale", () => SalvaImpostazioniAsync(Impostazioni with { LimiteBytesAlSecondo = finestra.Valore }));
     }
 
     public async Task SalvaImpostazioniAsync(Impostazioni nuove)
@@ -316,6 +350,15 @@ public sealed class Regia
         AggiornaSorveglianza();
         SuAggiornato();
         Finestra?.Riepiloga();
+    }
+
+    /// <summary>Le scelte che non riguardano il motore. La lingua nuova si vede appena si chiudono le impostazioni.</summary>
+    public void SalvaInterfaccia(string lingua, Veglia.Scelte sveglio)
+    {
+        StatoInterfaccia.Lingua = lingua;
+        (StatoInterfaccia.TieniSveglio, StatoInterfaccia.SveglioABatteria, StatoInterfaccia.SveglioInAttesa) = sveglio;
+        StatoInterfaccia.Salva();
+        _veglia.Aggiorna();
     }
 
     /// <summary>Spenta, la memoria della scheda grafica torna libera solo al prossimo avvio: Windows non la restituisce prima.</summary>
@@ -353,12 +396,12 @@ public sealed class Regia
         try
         {
             var id = await Motore.AggiungiAsync(download.Richiesta);
-            _area.Notifica("Download avviato", NomeDi(download.Richiesta), () => { MostraFinestra(); Seleziona(id); });
+            _area.Notifica(T("Download avviato"), NomeDi(download.Richiesta), () => { MostraFinestra(); Seleziona(id); });
         }
         catch (Exception e)
         {
             Registro.Errore("Download dal browser", e);
-            AvvisaPerso(download, "Download non avviato", Errori.Testo(e));
+            AvvisaPerso(download, T("Download non avviato"), Errori.Testo(e));
         }
     }
 
@@ -381,10 +424,10 @@ public sealed class Regia
     }
 
     /// <summary>Il browser ha gia' annullato il suo download: se qui non si fa, il link andrebbe perso.</summary>
-    public void AvvisaPerso(DownloadDalBrowser download, string titolo = "Download annullato", string? motivo = null)
+    public void AvvisaPerso(DownloadDalBrowser download, string? titolo = null, string? motivo = null)
     {
         if (_inUscita) return; // Lo salva gia' l'uscita.
-        Avviso.Mostra(titolo, $"{motivo ?? $"«{NomeDi(download.Richiesta)}» non verrà scaricato nemmeno dal browser."} Se ti serve, copia il link.", "Copia link", () => CopiaLink(download.Richiesta.Url));
+        Avviso.Mostra(titolo ?? T("Download annullato"), $"{motivo ?? T($"«{NomeDi(download.Richiesta)}» non verrà scaricato nemmeno dal browser.")} {T("Se ti serve, copia il link.")}", T("Copia link"), () => CopiaLink(download.Richiesta.Url));
     }
 
     // ---- Appunti ----
@@ -404,22 +447,29 @@ public sealed class Regia
         // Alcuni programmi scrivono piu' volte lo stesso testo negli appunti.
         if (link.Count == 0 || insieme == _copiatoDaNoi || insieme == _ultimoProposto) return;
         _ultimoProposto = insieme;
-        Avviso.Mostra(link.Count == 1 ? "Hai copiato il link di un file" : $"Hai copiato {link.Count} link", link.Count == 1 ? $"{Collegamenti.NomeDaUrl(link[0])} da {Collegamenti.Host(link[0])}" : "Posso scaricarli tutti.",
-            "Aggiungi download", () => ApriAggiungi(link));
+        Avviso.Mostra(link.Count == 1 ? T("Hai copiato il link di un file") : T($"Hai copiato {link.Count} link"), link.Count == 1 ? T($"{Collegamenti.NomeDaUrl(link[0])} da {Collegamenti.Host(link[0])}") : T("Posso scaricarli tutti."),
+            T("Aggiungi download"), () => ApriAggiungi(link));
     }
 
     // ---- Notifiche ----
 
     private void SuCambioStato(VoceVista voce, StatoDownload? prima)
     {
+        if (voce.DaSistemare && Finestra is not { IsActive: true }) ServeUtente = true;
+        // Un download che riprova per ore passa di continuo da "in attesa" a "si collega": non e' attivita'.
+        if (prima is not { } p || !VoceVista.ETentativo(p) || !VoceVista.ETentativo(voce.Stato)) _movimento = true;
         if (voce.Finito || voce.DaSistemare) _finiti.Add(voce);
     }
 
     private void SuAggiornato()
     {
-        _riposo.Ricomincia();
+        if (_movimento || Elenco.Voci.Any(v => v.Trasferisce)) _riposo.Ricomincia();
+        if (_movimento) _veglia.Ricomincia();
+        if (ServeUtente && !Elenco.Voci.Any(v => v.DaSistemare)) ServeUtente = false;
+        _movimento = false;
+        if (!_inUscita) _veglia.Aggiorna();
         var attivi = Elenco.Quanti(StatoDownload.InCorso);
-        _area.Riepilogo(attivi == 0 ? "Nessun download attivo" : $"{Formato.Velocita(Elenco.VelocitaTotale)}, {attivi} in corso");
+        _area.Riepilogo(attivi == 0 ? T("Nessun download attivo") : T($"{Formato.Velocita(Elenco.VelocitaTotale)}, {attivi} in corso"));
         if (_finiti.Count == 0) return;
         var nuovi = _finiti.ToList();
         _finiti.Clear();
@@ -427,10 +477,10 @@ public sealed class Regia
 
         // Piu' cose nello stesso istante = una notifica sola.
         var finiti = nuovi.Where(v => v.Finito).ToList();
-        if (finiti.Count == 1) _area.Notifica("Download completato", finiti[0].Nome, () => ApriCartella(finiti[0]));
-        else if (finiti.Count > 1) _area.Notifica($"{finiti.Count} download completati", string.Join(", ", finiti.Select(v => v.Nome)), MostraFinestra);
+        if (finiti.Count == 1) _area.Notifica(T("Download completato"), finiti[0].Nome, () => ApriCartella(finiti[0]));
+        else if (finiti.Count > 1) _area.Notifica(T($"{finiti.Count} download completati"), string.Join(", ", finiti.Select(v => v.Nome)), MostraFinestra);
         else if (Finestra is not { IsActive: true } && nuovi.FirstOrDefault(v => v.DaSistemare) is { } fermo)
-            _area.Notifica(fermo.StatoTesto, $"«{fermo.Nome}» ha bisogno di te. I byte già scaricati sono al sicuro.", () => { MostraFinestra(); Seleziona(fermo.Id); });
+            _area.Notifica(fermo.StatoTesto, T($"«{fermo.Nome}» ha bisogno di te. I byte già scaricati sono al sicuro."), () => { MostraFinestra(); Seleziona(fermo.Id); });
     }
 
     // ---- Chiusura ----
@@ -461,7 +511,7 @@ public sealed class Regia
         if (StatoInterfaccia.AvvisoChiusuraMostrato) return;
         StatoInterfaccia.AvvisoChiusuraMostrato = true;
         StatoInterfaccia.Salva();
-        Avviso.Mostra($"{Marchio.Nome} è ancora attivo", "I download continuano. Lo trovi nell'area di notifica, vicino all'orologio: da lì puoi riaprirlo o uscire.", "Esci del tutto", () => _ = EsciAsync());
+        Avviso.Mostra(T($"{Marchio.Nome} è ancora attivo"), T("I download continuano. Lo trovi nell'area di notifica, vicino all'orologio: da lì puoi riaprirlo o uscire."), T("Esci del tutto"), () => _ = EsciAsync());
     }
 
     public async Task EsciAsync()
@@ -470,6 +520,7 @@ public sealed class Regia
         lock (_arrivati) _inUscita = true;
         FinestraBase.UnaChiusa -= _riposo.Ricomincia;
         _riposo.Dispose();
+        _veglia.Dispose();
         _primaDiUscire();
         var sospesi = Sospesi();
         foreach (var finestra in Application.Current.Windows.OfType<Window>().Where(w => w != Finestra).ToList()) finestra.Close();
@@ -477,7 +528,7 @@ public sealed class Regia
 
         var chiusura = ChiudiServiziAsync(sospesi);
         if (await Task.WhenAny(chiusura, Task.Delay(1500)) != chiusura)
-            _area.Notifica("Chiusura in corso", "Metto al sicuro i download, ancora un momento.", null);
+            _area.Notifica(T("Chiusura in corso"), T("Metto al sicuro i download, ancora un momento."), null);
         await chiusura;
 
         Elenco.Dispose();

@@ -5,8 +5,9 @@ using System.Windows.Threading;
 namespace Saetta.App;
 
 /// <summary>
-/// Restituisce a Windows la memoria che non serve piu', una volta sola per ogni periodo di riposo: nessun download al lavoro
-/// e nessuna finestra aperta da 30 secondi. Da solo .NET la terrebbe per se', perche' a programma fermo non ha motivo di raccogliere.
+/// Restituisce a Windows la memoria che non serve piu', una volta sola per ogni periodo di riposo: da 30 secondi nessun download
+/// al lavoro (quelli che aspettano un server o la rete non contano) e nessuna finestra sullo schermo.
+/// Da solo .NET la terrebbe per se', perche' a programma fermo non ha motivo di raccogliere.
 /// </summary>
 public sealed class Riposo : IDisposable
 {
@@ -27,13 +28,13 @@ public sealed class Riposo : IDisposable
     public void Ricomincia()
     {
         _attesa.Stop();
-        if (!_alLavoro()) _attesa.Start();
+        _attesa.Start();
     }
 
     private void Prova()
     {
-        if (_alLavoro()) { _attesa.Stop(); return; } // Riparte da solo alla fine dei download.
-        if (Application.Current.Windows.OfType<Window>().Any(w => w.IsVisible)) return; // Si riguarda tra 30 secondi.
+        // Si riguarda tra 30 secondi: un tentativo di collegarsi puo' essere in corso proprio adesso.
+        if (_alLavoro() || Application.Current.Windows.OfType<Window>().Any(SulloSchermo)) return;
         _attesa.Stop();
         Volte++;
         Task.Run(() =>
@@ -43,6 +44,10 @@ public sealed class Riposo : IDisposable
             Raccogli(); // Cio' che i finalizzatori hanno appena lasciato.
         });
     }
+
+    /// <summary>Ridotta a icona una finestra non disegna nulla, e con lei quelle che le appartengono.</summary>
+    private static bool SulloSchermo(Window w) =>
+        w.IsVisible && w.WindowState != WindowState.Minimized && w.Owner is not { WindowState: WindowState.Minimized };
 
     private static void Raccogli()
     {

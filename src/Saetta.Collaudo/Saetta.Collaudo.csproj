@@ -11,8 +11,13 @@
   <ItemGroup Condition="'$(SoloServer)'!='true'">
     <ProjectReference Include="..\Saetta.Motore\Saetta.Motore.csproj" />
     <ProjectReference Include="..\Saetta.Ponte\Saetta.Ponte.csproj" />
+    <!-- Prove dei testi: il traduttore del programma e i sorgenti in cui cercare frasi senza inglese. -->
+    <Compile Include="..\Saetta.App\Servizi\Lingua.cs" Link="Testi\Lingua.cs" />
+    <EmbeddedResource Include="..\Saetta.App\Risorse\inglese.txt" LogicalName="inglese.txt" />
+    <EmbeddedResource Include="..\Saetta.App\**\*.cs;..\Saetta.App\**\*.xaml;..\Saetta.Motore\**\*.cs;..\Saetta.Ponte\**\*.cs;..\Saetta.Installatore\*.cs;..\Saetta.Installatore\inglese.txt"
+                      Exclude="..\**\obj\**;..\**\bin\**;..\Saetta.App\Finto\**" LogicalName="sorgenti/%(RelativeDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(SoloServer)'=='true'">
-    <Compile Remove="Motore\**;Ponte\**" />
+    <Compile Remove="Motore\**;Ponte\**;Testi\**" />
   </ItemGroup>
 </Project>

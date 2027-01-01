@@ -14,13 +14,13 @@ public partial class FinestraCollegamento : FinestraBase
         InitializeComponent();
         // Il nome lo scrive l'estensione: si mostra ripulito e corto, mai interpretato.
         var pulito = new string(nome.Where(c => !char.IsControl(c)).Take(40).ToArray()).Trim();
-        if (pulito.Length == 0) pulito = "un browser sconosciuto";
-        Domanda.Text = $"Collegare {pulito}?";
-        Spiegazione.Text = $"Potrà mandare i suoi download a {Marchio.Nome}. Puoi scollegarlo quando vuoi dalle impostazioni.";
+        if (pulito.Length == 0) pulito = T("un browser sconosciuto");
+        Domanda.Text = T($"Collegare {pulito}?");
+        Spiegazione.Text = T($"Potrà mandare i suoi download a {Marchio.Nome}. Puoi scollegarlo quando vuoi dalle impostazioni.");
         var cifre = new string(codice.Where(char.IsAsciiDigit).Take(6).ToArray());
-        Codice.Text = cifre.Length == 6 ? $"{cifre[..3]} {cifre[3..]}" : "Codice non valido";
+        Codice.Text = cifre.Length == 6 ? $"{cifre[..3]} {cifre[3..]}" : T("Codice non valido");
         Collega.IsEnabled = cifre.Length == 6;
-        AutomationProperties.SetName(Codice, "Codice: " + string.Join(" ", cifre.ToCharArray()));
+        AutomationProperties.SetName(Codice, T($"Codice: {string.Join(" ", cifre.ToCharArray())}"));
         Loaded += (_, _) => Rifiuta.Focus();
     }
 

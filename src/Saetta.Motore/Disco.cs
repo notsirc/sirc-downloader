@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
@@ -57,9 +58,12 @@ internal static class Disco
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
     }
 
+    /// <summary>I messaggi del motore restano in italiano, virgola compresa, qualunque sia la lingua dell'interfaccia.</summary>
+    public static readonly CultureInfo Italiano = CultureInfo.GetCultureInfo("it-IT");
+
     public static string Quantita(long b) => b switch
     {
-        >= 1L << 30 => $"{b / (double)(1L << 30):0.0} GB",
+        >= 1L << 30 => string.Create(Italiano, $"{b / (double)(1L << 30):0.0} GB"),
         >= 1L << 20 => $"{b / (double)(1L << 20):0} MB",
         _ => $"{Math.Max(1, b >> 10)} KB",
     };

@@ -20,6 +20,7 @@ public class FinestraBase : Window
     {
         SetResourceReference(StyleProperty, "StileFinestra");
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(Lingua.Cultura.IetfLanguageTag); // Date e numeri scritti dai binding.
 #if FINTO
         if (Prove.InProva) ShowActivated = ShowInTaskbar = false; // Le prove non disturbano chi sta usando il PC.
 #endif

@@ -17,6 +17,22 @@ public static class Cattura
     public static async Task TutteAsync(string cartella)
     {
         Directory.CreateDirectory(cartella);
+        var mancanti = new SortedSet<string>();
+        Lingua.SenzaTraduzione = t => mancanti.Add(t);
+        // In italiano nella cartella indicata, in inglese nella sottocartella "en".
+        foreach (var (lingua, dove) in new[] { ("Italiano", cartella), ("English", Path.Combine(cartella, "en")) })
+        {
+            App.ApplicaLingua(lingua);
+            Directory.CreateDirectory(dove);
+            await TutteAsync(dove, lingua);
+        }
+        foreach (var m in new[] { 16, 24, 32, 48, 256 }) Scrivi(Icona.Disegna(m), Path.Combine(cartella, $"icona-{m}.png"));
+        File.WriteAllLines(Path.Combine(cartella, "testi-tagliati.txt"), Tagliati.Distinct().DefaultIfEmpty("Nessun testo tagliato."));
+        File.WriteAllLines(Path.Combine(cartella, "senza-traduzione.txt"), mancanti.DefaultIfEmpty("Tutto tradotto."));
+    }
+
+    private static async Task TutteAsync(string cartella, string lingua)
+    {
         foreach (var tema in new[] { "Chiaro", "Scuro" })
         {
             Tema.Applica(tema);
@@ -87,16 +103,24 @@ public static class Cattura
             await Una(new FinestraInformazioni(regia), File("informazioni-non-pubblicato"));
             var rete = new ReteFinta();
             regia.Aggiornamenti = rete.Crea("1.1.0");
+            regia.StatoInterfaccia.Lingua = lingua;
             await Una(new FinestraInformazioni(regia), File("informazioni-nuova"));
             rete.Irraggiungibile = true;
             await Una(new FinestraInformazioni(regia), File("informazioni-errore"));
             await Una(new FinestraLimite("linux-desktop-26.04-amd64.iso", 5 << 20), File("limite"));
             await Una(new FinestraCollegamento("Chrome", "482913"), File("collega"));
-            await Una(Dialogo.PerCattura("Togliere «lezione-07-termodinamica.mp4» dall'elenco?", "Il file resta nella sua cartella.", ["Rimuovi", "Annulla"], "Sposta anche il file nel Cestino"), File("dialogo"));
-            await Una(Avviso.PerCattura("Download annullato", "«linux-desktop-26.04-amd64.iso» non verrà scaricato nemmeno dal browser. Se ti serve, copia il link.", "Copia link"), File("avviso"));
-            var impostazioni = new FinestraImpostazioni(regia);
+            var (lezione, linux) = ("lezione-07-termodinamica.mp4", "linux-desktop-26.04-amd64.iso");
+            await Una(Dialogo.PerCattura(T($"Togliere «{lezione}» dall'elenco?"), T("Il file scaricato resta nella sua cartella."), [T("Rimuovi"), T("Annulla")], T("Sposta anche il file nel Cestino")), File("dialogo"));
+            await Una(Avviso.PerCattura(T("Download annullato"), $"{T($"«{linux}» non verrà scaricato nemmeno dal browser.")} {T("Se ti serve, copia il link.")}", T("Copia link")), File("avviso"));
+            var senzaBatteria = new FinestraImpostazioni(regia, haBatteria: false);
+            await Apri(senzaBatteria);
+            ((TabControl)senzaBatteria.FindName("Schede")).SelectedIndex = 2;
+            await Prove.Respira(150);
+            Salva(senzaBatteria, File("impostazioni-senza-batteria"));
+            senzaBatteria.Close();
+            var impostazioni = new FinestraImpostazioni(regia, haBatteria: true);
             await Apri(impostazioni);
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < 4; i++)
             {
                 ((TabControl)impostazioni.FindName("Schede")).SelectedIndex = i;
                 await Prove.Respira(150);
@@ -114,8 +138,6 @@ public static class Cattura
             regia.Elenco.Dispose();
             await motore.DisposeAsync();
         }
-        foreach (var m in new[] { 16, 24, 32, 48, 256 }) Scrivi(Icona.Disegna(m), Path.Combine(cartella, $"icona-{m}.png"));
-        System.IO.File.WriteAllLines(Path.Combine(cartella, "testi-tagliati.txt"), Tagliati.Distinct().DefaultIfEmpty("Nessun testo tagliato."));
     }
 
     private static void Premi(FrameworkElement dove, string nome) => ((Button)dove.FindName(nome)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -141,7 +163,7 @@ public static class Cattura
         var immagine = new RenderTargetBitmap((int)Math.Ceiling(misura.Width * Scala), (int)Math.Ceiling(misura.Height * Scala), 96 * Scala, 96 * Scala, PixelFormats.Pbgra32);
         immagine.Render(w);
         Scrivi(immagine, file);
-        CercaTagliati(w, Path.GetFileNameWithoutExtension(file));
+        CercaTagliati(w, $"{Path.GetFileNameWithoutExtension(file)} {Cultura.TwoLetterISOLanguageName}");
     }
 
     private static void Menu(ContextMenu menu, string file)
@@ -169,7 +191,7 @@ public static class Cattura
         foreach (var t in Prove.Discendenti<TextBlock>(w))
         {
             if (!t.IsVisible || t.Text.Length == 0) continue;
-            var testo = new FormattedText(t.Text, Formato.Italiano, FlowDirection.LeftToRight, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch), t.FontSize, Brushes.Black, null, TextOptions.GetTextFormattingMode(t), Scala);
+            var testo = new FormattedText(t.Text, Lingua.Cultura, FlowDirection.LeftToRight, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch), t.FontSize, Brushes.Black, null, TextOptions.GetTextFormattingMode(t), Scala);
             var abbreviato = t.TextTrimming != TextTrimming.None && t.TextWrapping == TextWrapping.NoWrap;
             if (t.TextWrapping == TextWrapping.NoWrap && testo.WidthIncludingTrailingWhitespace > t.ActualWidth + 1.5)
                 Tagliati.Add($"{(abbreviato ? "abbreviato" : "TAGLIATO")}  {dove}: {t.Text}");

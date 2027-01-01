@@ -42,13 +42,13 @@ public sealed class MotoreFinto : IMotore
         Crea("foto-vacanze-2019.tar.gz", 1_840 * MB, 1, StatoDownload.Completato, "archivio.example", minuti: 900);
         Crea("manuale-lavastoviglie.pdf", 6 * MB + 240_000, 1, StatoDownload.Completato, "assistenza.example", minuti: 700);
         Crea("driver-stampante-4.12.exe", 118 * MB, 1, StatoDownload.Completato, "driver.example", minuti: 640);
-        Crea("lezione-07-termodinamica.mp4", 734 * MB, 0.41, StatoDownload.Errore, "corsi.example", minuti: 500, messaggio: "Il disco D: è pieno. Libera almeno 440 MB.");
-        Crea("mappa-sentieri-alpi.zip", 412 * MB, 0.77, StatoDownload.FileCambiato, "mappe.example", minuti: 320, messaggio: "Il file sul server è cambiato");
-        Crea("concerto-2024-master.flac", (long)(1.62 * GB), 0.63, StatoDownload.LinkScaduto, "cdn.musica.example", minuti: 210, messaggio: "Il link è scaduto", pagina: "https://musica.example/concerti/2024");
+        Crea("lezione-07-termodinamica.mp4", 734 * MB, 0.41, StatoDownload.Errore, "corsi.example", minuti: 500, messaggio: "Spazio insufficiente: servono ancora 1,5 GB, liberi 440 MB. I byte già scaricati sono al sicuro.");
+        Crea("mappa-sentieri-alpi.zip", 412 * MB, 0.77, StatoDownload.FileCambiato, "mappe.example", minuti: 320, messaggio: "Il file sul server è cambiato da quando il download è iniziato.");
+        Crea("concerto-2024-master.flac", (long)(1.62 * GB), 0.63, StatoDownload.LinkScaduto, "cdn.musica.example", minuti: 210, messaggio: "Il server rifiuta il link (403): è scaduto o serve accedere.", pagina: "https://musica.example/concerti/2024");
         Crea("backup-sito-dicembre.7z", 3_310 * MB, 0.28, StatoDownload.InPausa, "backup.example", minuti: 180);
         Crea("modello-3d-lampada.step", null, 0, StatoDownload.InCorso, "officina.example", 640 * 1024, 1, minuti: 60, scaricati: 23 * MB, riprendibile: false);
         Crea("raccolta-font-libera.zip", 96 * MB, 0, StatoDownload.InCoda, "caratteri.example", minuti: 44);
-        Crea("atlante-stellare.fits", 2_250 * MB, 0.12, StatoDownload.InAttesa, "osservatorio.example", minuti: 41, messaggio: "Il server non risponde, riprovo tra 20 secondi");
+        Crea("atlante-stellare.fits", 2_250 * MB, 0.12, StatoDownload.InAttesa, "osservatorio.example", minuti: 41, messaggio: "Il server non risponde. Riprovo tra 20 s.");
         Crea("dataset-meteo-2025.parquet", (long)(2.4 * GB), 1, StatoDownload.Verifica, "dati.example", minuti: 38);
         Crea("editor-video-9.1-setup.exe", 486 * MB, 0, StatoDownload.Connessione, "software.example", minuti: 9);
         Crea("documentario-oceani-4k.mkv", (long)(7.8 * GB), 0.34, StatoDownload.InCorso, "video.example", 11.6 * MB, 16, minuti: 6);
@@ -59,7 +59,7 @@ public sealed class MotoreFinto : IMotore
             [
                 new FonteVisibile { Url = string.Format(link, "releases.example") + iso.Voce.NomeFile, Principale = true, Stato = StatoFonte.Pronta },
                 new FonteVisibile { Url = string.Format(link, "mirror.universita.example") + iso.Voce.NomeFile, Stato = StatoFonte.Pronta },
-                new FonteVisibile { Url = string.Format(link, "ftp.nord.example") + iso.Voce.NomeFile, Trovata = true, Stato = StatoFonte.FileDiverso, Messaggio = "Dimensione diversa: 5,08 GB invece di 5,12 GB." },
+                new FonteVisibile { Url = string.Format(link, "ftp.nord.example") + iso.Voce.NomeFile, Trovata = true, Stato = StatoFonte.FileDiverso, Messaggio = "La dimensione del file è diversa." },
             ],
         };
         Ripartisci(iso);
@@ -176,14 +176,14 @@ public sealed class MotoreFinto : IMotore
     public async Task<InfoLink> InterrogaAsync(RichiestaDownload richiesta, CancellationToken ct = default)
     {
         await Task.Delay(120, ct);
-        if (richiesta.Url.Contains("assente")) return new InfoLink(false, null, null, false, null, "Risponde «404, non trovato».");
+        if (richiesta.Url.Contains("assente")) return new InfoLink(false, null, null, false, null, "Il file non si trova più a questo indirizzo (404): serve un link nuovo.");
         var dimensione = richiesta.Url.Contains("diverso") ? 4_980 * MB : (long)(5.12 * GB);
         return new InfoLink(true, Collegamenti.NomeDaUrl(richiesta.Url), dimensione, true, "application/octet-stream", null);
     }
 
     public Task<Guid> AggiungiAsync(RichiestaDownload r)
     {
-        if (!Collegamenti.Valido(r.Url) || r.Url.Contains("rifiutato")) throw new ArgumentException("L'indirizzo non è valido: serve un link http o https.", nameof(r));
+        if (!Collegamenti.Valido(r.Url) || r.Url.Contains("rifiutato")) throw new ArgumentException("L'indirizzo non è valido: deve iniziare con http:// o https://.", nameof(r));
         Chiamate.Enqueue("Aggiungi");
         UltimaRichiesta = r;
         Finto f;

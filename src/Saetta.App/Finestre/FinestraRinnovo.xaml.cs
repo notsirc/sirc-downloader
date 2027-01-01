@@ -27,22 +27,22 @@ public partial class FinestraRinnovo : FinestraBase
         InitializeComponent();
         Nome.Text = voce.NomeFile;
         Nome.ToolTip = voce.NomeFile;
-        var fatti = voce.Scaricati > 0 ? $"{Formato.Dimensione(voce.Scaricati)} già scaricati restano al sicuro. " : "";
-        Situazione.Text = voce.Stato switch
+        var (prima, poi) = voce.Stato switch
         {
-            StatoDownload.LinkScaduto => $"Il sito non accetta più il vecchio indirizzo: molti link valgono solo per poche ore. {fatti}Con un link nuovo si continua da lì.",
-            StatoDownload.FileCambiato => $"A quell'indirizzo ora c'è un file diverso. {fatti}Se trovi altrove il file originale, si continua da lì.",
-            _ => $"Puoi sostituire l'indirizzo di questo download. {fatti}Si continua da lì.",
+            StatoDownload.LinkScaduto => (T("Il sito non accetta più il vecchio indirizzo: molti link valgono solo per poche ore."), T("Con un link nuovo si continua da lì.")),
+            StatoDownload.FileCambiato => (T("A quell'indirizzo ora c'è un file diverso."), T("Se trovi altrove il file originale, si continua da lì.")),
+            _ => (T("Puoi sostituire l'indirizzo di questo download."), T("Si continua da lì.")),
         };
+        Situazione.Text = voce.Scaricati > 0 ? $"{prima} {T($"{Formato.Dimensione(voce.Scaricati)} già scaricati restano al sicuro.")} {poi}" : $"{prima} {poi}";
 
         var host = Collegamenti.Host(voce.PaginaOrigine);
         var paginaNota = Collegamenti.Valido(voce.PaginaOrigine);
-        ApriPagina.Content = paginaNota ? $"_Apri {host} e aspetta" : "_Aspetta il download dal browser";
+        ApriPagina.Content = paginaNota ? T($"_Apri {host} e aspetta") : T("_Aspetta il download dal browser");
         Istruzioni.Text = paginaNota
-            ? $"Apro la pagina da cui era partito. Lì premi di nuovo il pulsante di download: {Marchio.Nome} riconosce il file e continua."
-            : $"Non so da quale pagina era partito. Aprila tu nel browser e premi di nuovo il pulsante di download: {Marchio.Nome} riconosce il file e continua.";
+            ? T($"Apro la pagina da cui era partito. Lì premi di nuovo il pulsante di download: {Marchio.Nome} riconosce il file e continua.")
+            : T($"Non so da quale pagina era partito. Aprila tu nel browser e premi di nuovo il pulsante di download: {Marchio.Nome} riconosce il file e continua.");
         if (regia.Ponte.Porta == 0 || regia.Ponte.Collegati().Count == 0)
-            Istruzioni.Text += " Serve l'estensione collegata al browser; se non ce l'hai, copia il link e incollalo qui sotto.";
+            Istruzioni.Text += " " + T("Serve l'estensione collegata al browser; se non ce l'hai, copia il link e incollalo qui sotto.");
         Closed += SuChiusa;
     }
 
@@ -51,13 +51,13 @@ public partial class FinestraRinnovo : FinestraBase
     private void SuApriPagina(object _, RoutedEventArgs e)
     {
         try { if (Collegamenti.Valido(Voce.PaginaOrigine)) Sistema.ApriPagina(Voce.PaginaOrigine!); }
-        catch (Exception x) { Registro.Errore("Apertura pagina", x); Esito("La pagina non si è aperta", Errori.Testo(x)); return; }
+        catch (Exception x) { Registro.Errore("Apertura pagina", x); Esito(T("La pagina non si è aperta"), Errori.Testo(x)); return; }
         InAttesa = true;
         Riquadro.Visibility = Visibility.Collapsed;
-        ApriPagina.Content = "Riapri la pagina";
+        ApriPagina.Content = T("Riapri la pagina");
         InAttesaRiquadro.Visibility = Visibility.Visible;
-        var cosa = Voce.Dimensione is { } d ? $"«{Voce.NomeFile}» o un file da {Formato.Dimensione(d)}" : $"«{Voce.NomeFile}»";
-        Annuncia(AttesaTesto, $"Aspetto {cosa}. Puoi lasciare aperta questa finestra e tornare al browser.");
+        var cosa = Voce.Dimensione is { } d ? T($"«{Voce.NomeFile}» o un file da {Formato.Dimensione(d)}") : $"«{Voce.NomeFile}»";
+        Annuncia(AttesaTesto, T($"Aspetto {cosa}. Puoi lasciare aperta questa finestra e tornare al browser."));
     }
 
     /// <summary>Dal browser e' arrivato un download compatibile per nome o dimensione.</summary>
@@ -69,7 +69,7 @@ public partial class FinestraRinnovo : FinestraBase
     }
 
     public void ArrivatoAltro(string nome) =>
-        Annuncia(AttesaTesto, $"È arrivato un altro file, «{nome}»: lo tratto come download separato. Continuo ad aspettare «{Voce.NomeFile}».");
+        Annuncia(AttesaTesto, T($"È arrivato un altro file, «{nome}»: lo tratto come download separato. Continuo ad aspettare «{Voce.NomeFile}»."));
 
     // ---- Link incollato ----
 
@@ -86,7 +86,7 @@ public partial class FinestraRinnovo : FinestraBase
         _ultima = nuovo;
         Scelte.IsEnabled = false;
         Azioni.Visibility = Visibility.Collapsed;
-        Esito("Confronto i file", "Chiedo al server alcuni pezzi e li confronto con quelli già su disco.", neutro: true);
+        Esito(T("Confronto i file"), T("Chiedo al server alcuni pezzi e li confronto con quelli già su disco."), neutro: true);
         try
         {
             var esito = await _regia.Motore.SostituisciLinkAsync(Voce.Id, nuovo, forza, _fine.Token);
@@ -101,7 +101,7 @@ public partial class FinestraRinnovo : FinestraBase
             Spiega(esito);
         }
         catch (OperationCanceledException) { }
-        catch (Exception x) { Registro.Errore("Rinnovo link", x); Esito("Il link non è stato cambiato", Errori.Testo(x)); }
+        catch (Exception x) { Registro.Errore("Rinnovo link", x); Esito(T("Il link non è stato cambiato"), Errori.Testo(x)); }
         finally
         {
             _occupata = false;
@@ -113,10 +113,10 @@ public partial class FinestraRinnovo : FinestraBase
     /// <summary>Titolo e spiegazione di ogni esito che non cambia nulla.</summary>
     public static (string Titolo, string Testo) Parole(EsitoNuovoLink esito) => esito switch
     {
-        EsitoNuovoLink.Accettato => ("È lo stesso file", "Il download continua da dove si era fermato."),
-        EsitoNuovoLink.FileDiverso => ("È un file diverso", "Dimensione o contenuto non coincidono con la parte già scaricata. Non ho cambiato nulla: puoi cercare un altro link, oppure scaricare questo file a parte."),
-        EsitoNuovoLink.NonRaggiungibile => ("Il link nuovo non funziona", "Il server non risponde o rifiuta l'indirizzo. Non ho cambiato nulla: controlla di averlo copiato tutto e riprova."),
-        _ => ("Non posso controllare se è lo stesso file", "Il server non permette di leggere pezzi del file, quindi non c'è confronto. Se sei certo che sia lo stesso, continua: se invece fosse diverso, il risultato sarebbe rovinato. In dubbio, ricomincia da zero."),
+        EsitoNuovoLink.Accettato => (T("È lo stesso file"), T("Il download continua da dove si era fermato.")),
+        EsitoNuovoLink.FileDiverso => (T("È un file diverso"), T("Dimensione o contenuto non coincidono con la parte già scaricata. Non ho cambiato nulla: puoi cercare un altro link, oppure scaricare questo file a parte.")),
+        EsitoNuovoLink.NonRaggiungibile => (T("Il link nuovo non funziona"), T("Il server non risponde o rifiuta l'indirizzo. Non ho cambiato nulla: controlla di averlo copiato tutto e riprova.")),
+        _ => (T("Non posso controllare se è lo stesso file"), T("Il server non permette di leggere pezzi del file, quindi non c'è confronto. Se sei certo che sia lo stesso, continua: se invece fosse diverso, il risultato sarebbe rovinato. In dubbio, ricomincia da zero.")),
     };
 
     private void Spiega(EsitoNuovoLink esito)
@@ -151,7 +151,7 @@ public partial class FinestraRinnovo : FinestraBase
             _regia.Seleziona(id);
             Close();
         }
-        catch (Exception x) { Registro.Errore("Aggiunta dal rinnovo", x); Esito("Il download non è partito", Errori.Testo(x)); }
+        catch (Exception x) { Registro.Errore("Aggiunta dal rinnovo", x); Esito(T("Il download non è partito"), Errori.Testo(x)); }
     }
 
     /// <summary>

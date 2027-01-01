@@ -6,7 +6,7 @@ namespace Saetta.App;
 /// <summary>Referer, user agent, cookie e impronta: uguali per "Aggiungi" e "Importa parziale".</summary>
 public partial class PannelloAvanzate : UserControl
 {
-    private const string NotaIniziale = "Se conosci l'impronta, alla fine controllo che il file sia identico all'originale. Cookie e referer vanno solo al sito principale, mai ai mirror.";
+    private static string NotaIniziale => T("Se conosci l'impronta, alla fine controllo che il file sia identico all'originale. Cookie e referer vanno solo al sito principale, mai ai mirror.");
 
     public PannelloAvanzate()
     {
@@ -17,7 +17,7 @@ public partial class PannelloAvanzate : UserControl
     /// <summary>Cio' che ha mandato il browser resta valido ma non viene mostrato: i cookie equivalgono a una password.</summary>
     public void DalBrowser(RichiestaDownload richiesta)
     {
-        const string ricevuto = "Già ricevuto dal browser. Scrivi qui per sostituirlo.";
+        var ricevuto = T("Già ricevuto dal browser. Scrivi qui per sostituirlo.");
         if (!string.IsNullOrEmpty(richiesta.Cookie)) Extra.SetSegnaposto(Cookie, ricevuto);
         if (!string.IsNullOrEmpty(richiesta.UserAgent)) Extra.SetSegnaposto(UserAgent, ricevuto);
         Referer.Text = richiesta.Referer ?? "";
@@ -38,7 +38,7 @@ public partial class PannelloAvanzate : UserControl
     public string? Problema()
     {
         if (Pulita(Impronta.Text) is not { } i) return null;
-        return Tipo(i) is null ? "L'impronta non è valida: servono 32, 40, 64 o 128 caratteri tra 0-9 e a-f." : null;
+        return Tipo(i) is null ? T("L'impronta non è valida: servono 32, 40, 64 o 128 caratteri tra 0-9 e a-f.") : null;
     }
 
     private static string? Pulita(string testo)
@@ -57,7 +57,7 @@ public partial class PannelloAvanzate : UserControl
     {
         var i = Pulita(Impronta.Text);
         Nota.Text = i is null ? NotaIniziale
-            : Tipo(i) is { } tipo ? $"Riconosciuta: {tipo}. A fine download controllo che coincida."
-            : $"Non ancora valida: {i.Length} caratteri, ne servono 32, 40, 64 o 128.";
+            : Tipo(i) is { } tipo ? T($"Riconosciuta: {tipo}. A fine download controllo che coincida.")
+            : T($"Non ancora valida: {i.Length} caratteri, ne servono 32, 40, 64 o 128.");
     }
 }

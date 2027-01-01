@@ -18,7 +18,7 @@ public partial class FinestraLimite : FinestraBase
     {
         if (!Formato.LeggiLimite(Limite.Text, out var valore))
         {
-            Annuncia(Nota, "Non capisco questo valore. Scrivi per esempio «2 MB/s», «800 KB/s» o «Nessun limite».", "Errore");
+            Annuncia(Nota, T("Non capisco questo valore. Scrivi per esempio «2 MB/s», «800 KB/s» o «Nessun limite»."), "Errore");
             Limite.Focus();
             return;
         }

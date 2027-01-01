@@ -303,6 +303,21 @@ static class ProvePonte
         Esigi(secondo.Collegati().Count == 0, "collegato dopo la scadenza");
     }
 
+    [Prova("16-ponte-errori-tradotti")]
+    static async Task ErroriTradotti(Banco b)
+    {
+        // L'estensione mostra questi errori all'utente: devono passare dal traduttore del programma, senza cambiare codice ne' forma.
+        var p = b.AllaFine(new PonteLocale(b.Dati, PortaLibera()) { Traduci = t => $"[{t}]" });
+        p.ChiediCollegamento = (_, _, _) => Task.FromResult(false);
+        await p.AvviaAsync(b.Scadenza);
+        foreach (var (percorso, corpo, codice) in new[] { ("/v1/abbina", """{"nome":"Chrome","codice":"123456"}""", 403), ("/v1/scarica", """{"url":"http://127.0.0.1/a.zip"}""", 401), ("/v1/altro", "{}", 404) })
+        {
+            var r = await GrezzaAsync(p.Porta, Componi(p.Porta, percorso, corpo));
+            var errore = r.Json.GetProperty("errore").GetString()!;
+            Esigi(r.Stato == codice && errore.Length > 4 && errore[0] == '[' && errore[^1] == ']' && errore[1] != '[', $"{percorso}: {r.Stato} {r.Corpo}");
+        }
+    }
+
     [Prova("16-ponte-porte")]
     static async Task Porte(Banco b)
     {

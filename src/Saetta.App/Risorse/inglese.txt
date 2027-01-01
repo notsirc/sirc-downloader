@@ -1,0 +1,1153 @@
+# Testi dell'interfaccia in inglese. "it:" e' il testo scritto nel codice, "en:" la traduzione; {0}, {1}... sono le parti variabili.
+# Il carattere _ precede il tasto di scelta rapida: nella stessa finestra non si deve ripetere. Chi cambia un testo nel codice lo cambia anche qui:
+# la prova "19-" del collaudo trova quelli dimenticati.
+
+# App.xaml.cs
+it: Un momento
+en: One moment
+it: {0} è già aperto ma non risponde, forse sta ancora chiudendo. Riprova tra poco.
+en: {0} is already open but is not responding. It may still be closing. Try again in a moment.
+it: Non posso salvare i dati
+en: Can't save your data
+it: {0} non si è avviato
+en: {0} could not start
+it: {0}\n\nI dettagli tecnici sono in «registro.log», nella cartella «dati».
+en: {0}\n\nTechnical details are in “registro.log”, in the “dati” folder.
+it: Chiudi
+en: Close
+it: {0} tiene i suoi dati accanto al programma, ma in questa cartella Windows non permette di scrivere:\n{1}\n\nSposta la cartella del programma in un posto tuo, per esempio in Documenti, e riaprilo.
+en: {0} keeps its data next to the program, but Windows does not allow writing in this folder:\n{1}\n\nMove the program folder somewhere of your own, such as Documents, and open it again.
+it: Qualcosa non ha funzionato
+en: Something went wrong
+it: I download non sono stati toccati e puoi continuare a usare il programma. Se succede ancora, in «dati\registro.log» trovi i dettagli tecnici, senza link né dati personali.
+en: Your downloads were not affected and you can keep using the program. If it happens again, “dati\registro.log” has the technical details, with no links or personal data.
+
+# MappaSegmenti.cs
+it: La mappa compare appena il server risponde.
+en: The map appears as soon as the server responds.
+it: Il server non dichiara la dimensione: niente mappa, ma i byte arrivano lo stesso.
+en: The server does not state the file size: no map, but the bytes still arrive.
+it: Da {0} a {1}: presente
+en: From {0} to {1}: on disk
+it: Da {0} a {1}: in arrivo, {2}%
+en: From {0} to {1}: downloading, {2}%
+it: Da {0} a {1}: ferma al {2}%
+en: From {0} to {1}: stopped at {2}%
+it: Da {0} a {1}: manca
+en: From {0} to {1}: missing
+it: Mappa del file
+en: File map
+it: connessione attiva
+en: active connection
+it: connessioni attive
+en: active connections
+it: Mappa del file: {0} presente, {1}
+en: File map: {0} on disk, {1}
+it: Mappa del file: dimensione sconosciuta, {0}
+en: File map: unknown size, {0}
+
+# Avviso.xaml.cs
+it: Avviso: {0}
+en: Notice: {0}
+
+# CampiComuni.cs
+it: Nessun limite
+en: No limit
+it: Da 1 a 256.
+en: From 1 to 256.
+it: Oltre 32 serve di rado, e alcuni server bloccano o rallentano chi ne apre così tante. Se succede, scendo da solo.
+en: More than 32 is rarely useful, and some servers block or slow down anyone who opens that many. If that happens, the number is lowered automatically.
+it: Da 8 a 16 vanno bene quasi sempre. Oltre 32 serve di rado e alcuni server bloccano.
+en: 8 to 16 is almost always fine. More than 32 is rarely useful, and some servers block it.
+it: Scegli la cartella di destinazione
+en: Choose the destination folder
+
+# Dialogo.xaml.cs
+it: Ho capito
+en: OK
+
+# FinestraAggiungi.xaml.cs
+it: Download da {0}
+en: Download from {0}
+it: Il browser indica {0}.
+en: The browser says {0}.
+it: Ne aspetta un altro dal browser
+en: Another one is waiting from the browser
+it: Ne aspettano altri {0} dal browser
+en: {0} more are waiting from the browser
+it: 1 riga non è un indirizzo http o https e viene ignorata.
+en: 1 line is not an http or https address and will be ignored.
+it: {0} righe non sono indirizzi http o https e vengono ignorate.
+en: {0} lines are not http or https addresses and will be ignored.
+it: Questo indirizzo è già nell'elenco.
+en: This address is already in the list.
+it: Uno di questi indirizzi è già nell'elenco.
+en: One of these addresses is already in the list.
+it: {0} di questi indirizzi sono già nell'elenco.
+en: {0} of these addresses are already in the list.
+it: Hai messo {0} indirizzi. Che cosa sono?
+en: You entered {0} addresses. What are they?
+it: File diversi: aggiungo {0} download separati.
+en: Different files: add {0} separate downloads.
+it: Lo stesso file su {0} siti: faccio un download solo e uso tutti i siti insieme (mirror).
+en: The same file on {0} sites: make a single download that uses all the sites together (mirrors).
+it: Con più file ogni nome lo decide il suo server
+en: With several files, each name is set by its server
+it: Lo decide il server
+en: Set by the server
+it: Con più file diversi i mirror si aggiungono dopo, uno per uno, dal riquadro «Fonti».
+en: With several different files, mirrors are added later, one download at a time, from the “Sources” panel.
+it: I mirror sono altri siti che ospitano lo stesso identico file. Li uso insieme a quello principale: se uno rallenta o cade, si continua dagli altri. Prima controllo che il file sia davvero lo stesso.
+en: Mirrors are other sites that host the exact same file. They are used together with the main one: if one slows down or fails, the others carry on. Each one is first checked to make sure the file really is the same.
+it: _Scarica {0} file
+en: _Download {0} files
+it: _Scarica
+en: _Download
+it: 1 mirror oltre all'indirizzo principale.
+en: 1 mirror besides the main address.
+it: {0} mirror oltre all'indirizzo principale.
+en: {0} mirrors besides the main address.
+it: 1 riga non è valida e non verrà usata.
+en: 1 line is not valid and will not be used.
+it: {0} righe non sono valide e non verranno usate.
+en: {0} lines are not valid and will not be used.
+it: Chiedo a {0}…
+en: Asking {0}…
+it: Chiedo a {0} indirizzi…
+en: Asking {0} addresses…
+it: Il server non dà il file.
+en: The server does not provide the file.
+it: Il server non dichiara la dimensione
+en: The server does not state the size
+it: {0}. Si può interrompere e riprendere.
+en: {0}. Can be stopped and resumed.
+it: {0}. Attenzione: il server non permette di riprendere, una sola connessione.
+en: {0}. Warning: the server does not allow resuming, single connection only.
+it: Mirror con la stessa dimensione: {0} su {1}.
+en: Mirrors with the same size: {0} of {1}.
+it: Dimensione diversa, non lo userò: {0}.
+en: Different size, will not be used: {0}.
+it: Non risponde: {0}.
+en: Not responding: {0}.
+it: Rispondono tutti e {0}.
+en: All {0} addresses respond.
+it: Rispondono {0} indirizzi su {1}.
+en: {0} of {1} addresses respond.
+it: In tutto {0}.
+en: {0} in total.
+it: Senza risposta: {0}.
+en: No response: {0}.
+it: Scrivi un percorso completo, per esempio D:\Download.
+en: Enter a full path, for example D:\Download.
+it: Spazio libero non disponibile per questa cartella.
+en: Free space not available for this folder.
+it: Liberi {0}: non bastano, il file occupa {1}.
+en: {0} free: not enough, the file needs {1}.
+it: Liberi {0} su {1}
+en: {0} free on {1}
+it: Scrivi almeno un indirizzo http o https.
+en: Enter at least one http or https address.
+it: La cartella non è valida: serve un percorso completo, per esempio D:\Download.
+en: The folder is not valid: a full path is needed, for example D:\Download.
+it: Le connessioni devono essere un numero da 1 a 256.
+en: Connections must be a number from 1 to 256.
+it: Non capisco il limite di velocità. Scrivi per esempio «2 MB/s» o «800 KB/s».
+en: The speed limit is not clear. Try “2 MB/s” or “800 KB/s”.
+it: {0} indirizzi non sono stati aggiunti. {1}
+en: {0} addresses were not added. {1}
+
+# FinestraCollegamento.xaml.cs
+it: un browser sconosciuto
+en: an unknown browser
+it: Collegare {0}?
+en: Connect {0}?
+it: Potrà mandare i suoi download a {0}. Puoi scollegarlo quando vuoi dalle impostazioni.
+en: It will be able to send its downloads to {0}. You can disconnect it at any time in the settings.
+it: Codice non valido
+en: Invalid code
+it: Codice: {0}
+en: Code: {0}
+
+# FinestraImporta.xaml.cs
+it: {0} da controllare. Serve altrettanto spazio per la copia.
+en: {0} to check. The same amount of space is needed for the copy.
+it: Questo file non c'è.
+en: This file does not exist.
+it: Scegli il file parziale
+en: Choose the partial file
+it: Download incompleti
+en: Incomplete downloads
+it: Tutti i file
+en: All files
+it: Copio il file e confronto i pezzi con il server. Con file grandi servono alcuni minuti.
+en: Copying the file and comparing its pieces with the server. Large files take a few minutes.
+it: {0} Il file originale è intatto.
+en: {0} The original file is intact.
+
+# FinestraImpostazioni.xaml.cs
+it: Questo PC non ha una batteria.
+en: This PC has no battery.
+it: Nessuno. Installa l'estensione nel browser e premi «Collega»: {0} ti chiederà conferma.
+en: None. Install the extension in your browser and click “Collega” (Connect): {0} will ask you to confirm.
+it: Solo questi browser possono mandare download.
+en: Only these browsers can send downloads.
+it: il browser
+en: the browser
+it: Scollegare {0}?
+en: Disconnect {0}?
+it: Non potrà più mandare download finché non lo colleghi di nuovo.
+en: It will not be able to send downloads until you connect it again.
+it: Scollega
+en: Disconnect
+it: Annulla
+en: Cancel
+it: I download insieme devono essere un numero da 1 a {0}.
+en: Downloads at once must be a number from 1 to {0}.
+it: Non capisco il limite di velocità. Scrivi per esempio «2 MB/s» o «Nessun limite».
+en: The speed limit is not clear. Try “2 MB/s” or “No limit”.
+it: Impostazioni non salvate. {0}
+en: Settings not saved. {0}
+
+# FinestraInformazioni.xaml.cs
+it: Informazioni su {0}
+en: About {0}
+it: Creato da {0}
+en: Created by {0}
+it: Software libero con licenza GNU GPL versione 3, fornito senza alcuna garanzia. Chi lo ridistribuisce deve conservare la citazione dell'autore.
+en: Free software under the GNU GPL version 3, provided without any warranty. Anyone who redistributes it must keep the credit to the author.
+it: Il programma non è ancora stato pubblicato
+en: The program has not been published yet
+it: Controllo su GitHub…
+en: Checking GitHub…
+it: Nessuna versione pubblicata
+en: No published version
+it: {0}, sei già aggiornato
+en: {0}, you are up to date
+it: {0}, più recente della tua
+en: {0}, newer than yours
+it: Questa versione si scarica dalla pagina del progetto.
+en: This version can be downloaded from the project page.
+it: Il programma si chiude, si aggiorna e si riapre. I download in corso ripartono da dove erano.
+en: The program closes, updates and opens again. Running downloads continue from where they were.
+it: Non lo so
+en: Unknown
+it: Scarico l'aggiornamento e ne controllo la firma.
+en: Downloading the update and checking its signature.
+
+# FinestraLimite.xaml.cs
+it: Non capisco questo valore. Scrivi per esempio «2 MB/s», «800 KB/s» o «Nessun limite».
+en: This value is not clear. Try “2 MB/s”, “800 KB/s” or “No limit”.
+
+# FinestraPrincipale.xaml.cs
+it: Tutti
+en: All
+it: In corso
+en: In progress
+it: Completati
+en: Completed
+it: Da sistemare
+en: Needs attention
+it: {0} al lavoro
+en: {0} running
+it: {0} in coda
+en: {0} queued
+it: {0} in pausa
+en: {0} paused
+it: {0} da sistemare
+en: {0} need attention
+it: Nessun download attivo
+en: No active downloads
+it: Limite globale: {0}
+en: Global limit: {0}
+it: Nessun limite globale
+en: No global limit
+it: Nessun download in corso
+en: No downloads in progress
+it: Qui trovi quelli attivi, in coda e in pausa.
+en: Active, queued and paused downloads appear here.
+it: Ancora nessun file completato
+en: No completed files yet
+it: I download finiti restano elencati qui finché non li togli.
+en: Finished downloads stay listed here until you remove them.
+it: Niente da sistemare
+en: Nothing needs attention
+it: Qui compaiono i download con il link scaduto o con un errore.
+en: Downloads with an expired link or an error appear here.
+it: Nessun download
+en: No downloads
+it: Trascina qui un link, oppure copialo e premi Ctrl+V.
+en: Drag a link here, or copy it and press Ctrl+V.
+it: Negli appunti non c'è un link http o https. Copialo dal browser e riprova.
+en: There is no http or https link in the clipboard. Copy it from the browser and try again.
+
+# FinestraRinnovo.xaml.cs
+it: Il sito non accetta più il vecchio indirizzo: molti link valgono solo per poche ore.
+en: The site no longer accepts the old address: many links only work for a few hours.
+it: Con un link nuovo si continua da lì.
+en: With a new link, the download continues from there.
+it: A quell'indirizzo ora c'è un file diverso.
+en: There is now a different file at that address.
+it: Se trovi altrove il file originale, si continua da lì.
+en: If you find the original file elsewhere, the download continues from there.
+it: Puoi sostituire l'indirizzo di questo download.
+en: You can replace the address of this download.
+it: Si continua da lì.
+en: It continues from there.
+it: {0} già scaricati restano al sicuro.
+en: {0} already downloaded are safe.
+it: _Apri {0} e aspetta
+en: _Open {0} and wait
+it: _Aspetta il download dal browser
+en: _Wait for the browser download
+it: Apro la pagina da cui era partito. Lì premi di nuovo il pulsante di download: {0} riconosce il file e continua.
+en: Opens the page the download started from. Click the download button there again: {0} recognizes the file and continues.
+it: Non so da quale pagina era partito. Aprila tu nel browser e premi di nuovo il pulsante di download: {0} riconosce il file e continua.
+en: The page the download started from is not known. Open it yourself in the browser and click the download button again: {0} recognizes the file and continues.
+it: Serve l'estensione collegata al browser; se non ce l'hai, copia il link e incollalo qui sotto.
+en: This needs the extension connected to your browser. If you don't have it, copy the link and paste it below.
+it: La pagina non si è aperta
+en: The page did not open
+it: Riapri la pagina
+en: Open the page again
+it: «{0}» o un file da {1}
+en: “{0}” or a file of {1}
+it: Aspetto {0}. Puoi lasciare aperta questa finestra e tornare al browser.
+en: Waiting for {0}. You can leave this window open and go back to the browser.
+it: È arrivato un altro file, «{0}»: lo tratto come download separato. Continuo ad aspettare «{1}».
+en: A different file arrived, “{0}”: it is handled as a separate download. Still waiting for “{1}”.
+it: Confronto i file
+en: Comparing the files
+it: Chiedo al server alcuni pezzi e li confronto con quelli già su disco.
+en: Asking the server for a few pieces and comparing them with the ones already on disk.
+it: Il link non è stato cambiato
+en: The link was not changed
+it: È lo stesso file
+en: It is the same file
+it: Il download continua da dove si era fermato.
+en: The download continues from where it stopped.
+it: È un file diverso
+en: It is a different file
+it: Dimensione o contenuto non coincidono con la parte già scaricata. Non ho cambiato nulla: puoi cercare un altro link, oppure scaricare questo file a parte.
+en: The size or the content does not match the part already downloaded. Nothing was changed: you can look for another link, or download this file separately.
+it: Il link nuovo non funziona
+en: The new link does not work
+it: Il server non risponde o rifiuta l'indirizzo. Non ho cambiato nulla: controlla di averlo copiato tutto e riprova.
+en: The server is not responding or refuses the address. Nothing was changed: make sure you copied all of it and try again.
+it: Non posso controllare se è lo stesso file
+en: Can't check whether it is the same file
+it: Il server non permette di leggere pezzi del file, quindi non c'è confronto. Se sei certo che sia lo stesso, continua: se invece fosse diverso, il risultato sarebbe rovinato. In dubbio, ricomincia da zero.
+en: The server does not allow reading pieces of the file, so there is nothing to compare. If you are sure it is the same file, continue: if it were different, the result would be damaged. When in doubt, start over.
+it: Il download non è partito
+en: The download did not start
+
+# FinestraSpecchi.xaml.cs
+it: Controllo {0}…
+en: Checking {0}…
+it: Controllo {0} siti…
+en: Checking {0} sites…
+it: {0}: stesso file, aggiunto.
+en: {0}: same file, added.
+it: {0}: aggiunto, lo controllo appena possibile.
+en: {0}: added, it will be checked as soon as possible.
+it: {0}: il file è diverso, non lo uso.
+en: {0}: the file is different, it will not be used.
+it: {0}: non risponde o non permette di scaricare a pezzi.
+en: {0}: not responding, or does not allow downloading in pieces.
+
+# PannelloAvanzate.xaml.cs
+it: Se conosci l'impronta, alla fine controllo che il file sia identico all'originale. Cookie e referer vanno solo al sito principale, mai ai mirror.
+en: If you know the hash, the finished file is checked to make sure it is identical to the original. Cookies and referer go only to the main site, never to the mirrors.
+it: Già ricevuto dal browser. Scrivi qui per sostituirlo.
+en: Already received from the browser. Type here to replace it.
+it: L'impronta non è valida: servono 32, 40, 64 o 128 caratteri tra 0-9 e a-f.
+en: The hash is not valid: it must be 32, 40, 64 or 128 characters, 0-9 and a-f.
+it: Riconosciuta: {0}. A fine download controllo che coincida.
+en: Recognized: {0}. The file is checked against it when the download ends.
+it: Non ancora valida: {0} caratteri, ne servono 32, 40, 64 o 128.
+en: Not valid yet: {0} characters, it must be 32, 40, 64 or 128.
+
+# PannelloDettagli.xaml.cs
+it: {0}, totale sconosciuto
+en: {0}, total unknown
+it: {0} di {1}, {2}
+en: {0} of {1}, {2}
+it: Nessuna, download finito
+en: None, download finished
+it: {0} al lavoro su {1}
+en: {0} running of {1}
+it: Nessuna al lavoro, {0} previste
+en: None running, {0} planned
+it: Possibile da dove si è fermato
+en: Possible from where it stopped
+it: Il server non la permette
+en: Not allowed by the server
+it: Lo saprò dalla prima risposta
+en: Known after the first response
+it: Il sito non accetta più questo indirizzo.
+en: The site no longer accepts this address.
+it: Premi «Rinnova link» per continuare da dove eri, oppure aggiungi un mirror.
+en: Click “Renew link” to continue from where you were, or add a mirror.
+it: Il file sul server non è più quello iniziato, forse è uscita una versione nuova.
+en: The file on the server is no longer the one you started, a new version may have been released.
+it: «Rinnova link» cerca il file originale a un altro indirizzo; «Ricomincia» scarica la versione nuova da zero.
+en: “Renew link” looks for the original file at another address; “Start over” downloads the new version from the beginning.
+it: Qualcosa non ha funzionato.
+en: Something went wrong.
+it: Premi «Avvia» per riprovare.
+en: Click “Start” to try again.
+it: Il server non risponde.
+en: The server is not responding.
+it: Riprovo da solo, non serve fare nulla.
+en: It retries automatically, there is nothing you need to do.
+it: I {0} già scaricati restano su disco.
+en: The {0} already downloaded stay on disk.
+
+# Regia.cs
+it: I browser non possono collegarsi. {0}
+en: Browsers can't connect. {0}
+it: Operazione non riuscita
+en: Operation failed
+it: Il file non è ancora completo
+en: The file is not complete yet
+it: «{0}» si potrà aprire a download finito.
+en: “{0}” can be opened when the download is finished.
+it: Link non copiato
+en: Link not copied
+it: Un altro programma sta usando gli appunti. Riprova tra un momento.
+en: Another program is using the clipboard. Try again in a moment.
+it: Togliere «{0}» dall'elenco?
+en: Remove “{0}” from the list?
+it: Togliere {0} download dall'elenco?
+en: Remove {0} downloads from the list?
+it: Il file scaricato resta nella sua cartella.
+en: The downloaded file stays in its folder.
+it: I file scaricati restano nelle loro cartelle.
+en: The downloaded files stay in their folders.
+it: Non c'è ancora nulla su disco.
+en: Nothing is on disk yet.
+it: Non è completo: i {0} già scaricati vengono eliminati.
+en: It is not complete: the {0} already downloaded will be deleted.
+it: 1 non è completo: {0} già scaricati vengono eliminati.
+en: 1 is not complete: {0} already downloaded will be deleted.
+it: {0} non sono completi: {1} già scaricati vengono eliminati.
+en: {0} are not complete: {1} already downloaded will be deleted.
+it: I file completi restano nelle loro cartelle.
+en: The complete files stay in their folders.
+it: Sposta anche il file nel Cestino
+en: Also move the file to the Recycle Bin
+it: Sposta nel Cestino anche i {0} file completi
+en: Also move the {0} complete files to the Recycle Bin
+it: Rimuovi
+en: Remove
+it: Il file viene scaricato di nuovo da zero.
+en: The file is downloaded again from the beginning.
+it: I {0} già scaricati vengono buttati e si riparte da zero. Non si può annullare.
+en: The {0} already downloaded are discarded and the download starts from zero. This can't be undone.
+it: Il download riparte dall'inizio.
+en: The download starts again from the beginning.
+it: Ricominciare «{0}»?
+en: Start “{0}” over?
+it: Ricomincia da zero
+en: Start over
+it: {0} download, un limite per ciascuno
+en: {0} downloads, one limit for each
+it: Tutti i download insieme
+en: All downloads together
+it: Download avviato
+en: Download started
+it: Download non avviato
+en: Download not started
+it: Download annullato
+en: Download canceled
+it: «{0}» non verrà scaricato nemmeno dal browser.
+en: “{0}” will not be downloaded by the browser either.
+it: Se ti serve, copia il link.
+en: If you need it, copy the link.
+it: Copia link
+en: Copy link
+it: Hai copiato il link di un file
+en: You copied the link to a file
+it: Hai copiato {0} link
+en: You copied {0} links
+it: {0} da {1}
+en: {0} from {1}
+it: Posso scaricarli tutti.
+en: They can all be downloaded.
+it: Aggiungi download
+en: Add download
+it: {0}, {1} in corso
+en: {0}, {1} in progress
+it: Download completato
+en: Download completed
+it: {0} download completati
+en: {0} downloads completed
+it: «{0}» ha bisogno di te. I byte già scaricati sono al sicuro.
+en: “{0}” needs your attention. The bytes already downloaded are safe.
+it: {0} è ancora attivo
+en: {0} is still running
+it: I download continuano. Lo trovi nell'area di notifica, vicino all'orologio: da lì puoi riaprirlo o uscire.
+en: Downloads continue. You can find it in the notification area, next to the clock: open it again or exit from there.
+it: Esci del tutto
+en: Exit completely
+it: Chiusura in corso
+en: Closing
+it: Metto al sicuro i download, ancora un momento.
+en: Making your downloads safe, just a moment.
+
+# Aggiornamenti.cs
+it: GitHub ha ricevuto troppe richieste da questa rete. Riprova tra un'ora.
+en: GitHub has received too many requests from this network. Try again in an hour.
+it: GitHub ha risposto con un errore ({0}). Riprova più tardi.
+en: GitHub responded with an error ({0}). Try again later.
+it: GitHub non risponde. Controlla la connessione e riprova.
+en: GitHub is not responding. Check your connection and try again.
+it: Non riesco a raggiungere GitHub. Controlla la connessione e riprova.
+en: Can't reach GitHub. Check your connection and try again.
+it: GitHub ha risposto in un modo che non capisco. Riprova più tardi.
+en: GitHub's response could not be understood. Try again later.
+it: Questa versione non ha un installer da scaricare.
+en: This version has no installer to download.
+it: La firma dell'aggiornamento non è valida: non lo installo. La versione attuale resta com'è.
+en: The update's signature is not valid: it will not be installed. Your current version stays as it is.
+it: Il file scaricato non è la versione annunciata: non lo installo. La versione attuale resta com'è.
+en: The downloaded file is not the announced version: it will not be installed. Your current version stays as it is.
+it: Il download dell'aggiornamento si è interrotto. Riprova.
+en: The update download was interrupted. Try again.
+it: Il file dell'aggiornamento è troppo grande: non lo scarico.
+en: The update file is too large: it will not be downloaded.
+it: GitHub non risponde. Riprova più tardi.
+en: GitHub is not responding. Try again later.
+
+# AreaNotifica.cs
+it: Apri {0}
+en: Open {0}
+it: Aggiungi download…
+en: Add download…
+it: Pausa tutti
+en: Pause all
+it: Riprendi tutti
+en: Resume all
+it: Esci
+en: Exit
+
+# Formato.cs
+it: Sconosciuta
+en: Unknown
+it: Oltre un mese
+en: Over a month
+it: g
+en: d
+it: In coda
+en: Queued
+it: Si collega
+en: Connecting
+it: In attesa
+en: Waiting
+it: In pausa
+en: Paused
+it: Verifica
+en: Verifying
+it: Completato
+en: Completed
+it: Link scaduto
+en: Link expired
+it: File cambiato
+en: File changed
+it: Errore
+en: Error
+
+# Registro.cs
+it: Il disco è pieno. Libera spazio e riprova.
+en: The disk is full. Free up some space and try again.
+it: Il file è in uso da un altro programma. Chiudilo e riprova.
+en: The file is in use by another program. Close it and try again.
+it: Windows non permette di accedere a questo file o a questa cartella.
+en: Windows does not allow access to this file or folder.
+it: Windows non è riuscito ad aprirlo. Forse manca un programma associato a questo tipo di file.
+en: Windows could not open it. There may be no program associated with this type of file.
+it: Si è verificato un problema imprevisto. I byte già scaricati restano su disco.
+en: An unexpected problem occurred. The bytes already downloaded stay on disk.
+
+# Sistema.cs
+it: Il file non è più al suo posto:\n{0}\nForse è stato spostato, rinominato o eliminato.
+en: The file is no longer in its place:\n{0}\nIt may have been moved, renamed or deleted.
+it: La cartella non esiste più:\n{0}
+en: The folder no longer exists:\n{0}
+it: La pagina di origine non è un indirizzo web valido.
+en: The source page is not a valid web address.
+it: Non riesco a spostare nel Cestino:\n{0}\nForse è aperto in un altro programma. Il download resta in elenco.
+en: Can't move to the Recycle Bin:\n{0}\nIt may be open in another program. The download stays in the list.
+
+# Veglia.cs
+it: {0}: download in corso
+en: {0}: download in progress
+
+# FonteVista.cs
+it: {0} (principale)
+en: {0} (main)
+it: {0} (indicato dal server)
+en: {0} (suggested by the server)
+it: Da controllare alla ripresa
+en: To be checked when resuming
+it: Controllo che sia lo stesso file
+en: Checking that it is the same file
+it: Stesso file, in uso
+en: Same file, in use
+it: Stesso file
+en: Same file
+it: Stesso file, pronta a subentrare
+en: Same file, ready to step in
+it: File diverso, non la uso
+en: Different file, not used
+it: Non risponde
+en: Not responding
+it: Non risponde, riprovo tra poco
+en: Not responding, retrying soon
+it: Prima di usare questo sito confronto la dimensione e alcuni pezzi del file con quelli che ho già.
+en: Before using this site, its file size and a few pieces are compared with the ones already downloaded.
+it: Dimensione e pezzi di prova coincidono: questo sito può fornire parti del file.
+en: The size and the test pieces match: this site can provide parts of the file.
+it: Dimensione o contenuto non coincidono. Da questo sito non prendo nemmeno un byte, così il file resta integro.
+en: The size or the content does not match. Not a single byte is taken from this site, so your file stays intact.
+it: Il sito non risponde o non permette di scaricare a pezzi. Lo riprovo da solo di tanto in tanto.
+en: The site is not responding or does not allow downloading in pieces. It is retried automatically from time to time.
+
+# Avviso.xaml
+it: Chiudi avviso
+en: Close notice
+
+# FinestraAggiungi.xaml
+it: Aggiungi in _pausa
+en: Add _paused
+it: In_dirizzo
+en: _Address
+it: Incolla qui un link. Più link: uno per riga.
+en: Paste a link here. Several links: one per line.
+it: Interr_oga
+en: C_heck link
+it: Chiede al server nome, dimensione e se si può riprendere, senza scaricare
+en: Asks the server for the name, the size and whether it can resume, without downloading
+it: In attesa della risposta
+en: Waiting for the response
+it: G_enerale
+en: _General
+it: _Cartella
+en: _Folder
+it: Cartella
+en: Folder
+it: S_foglia…
+en: Bro_wse…
+it: _Nome
+en: _Name
+it: Connessio_ni
+en: _Connections
+it: Connessioni, da 1 a 256
+en: Connections, from 1 to 256
+it: Limite di velocità
+en: Speed limit
+it: _Limite di velocità
+en: Speed _limit
+it: Specchi (_mirror)
+en: _Mirrors
+it: Un indirizzo per riga
+en: One address per line
+it: Indirizzi dei mirror, uno per riga
+en: Mirror addresses, one per line
+it: A_vanzate
+en: Ad_vanced
+
+# FinestraCollegamento.xaml
+it: Collega browser
+en: Connect browser
+it: Collega solo se l'estensione mostra lo stesso codice e l'hai chiesto tu.
+en: Connect only if the extension shows the same code and you asked for it yourself.
+it: _Collega
+en: _Connect
+it: _Rifiuta
+en: _Reject
+
+# FinestraImporta.xaml
+it: Importa parziale
+en: Import partial file
+it: _Controlla e continua
+en: _Check and continue
+it: Controllo in corso
+en: Checking
+it: Continua un download lasciato a metà da un altro programma. Lavoro su una copia: il file che scegli non viene toccato. Confronto ogni pezzo con il server a campioni e riscarico quelli mancanti o diversi. Per un controllo completo inserisci l'impronta del file, qui sotto.
+en: Continue a download left unfinished by another program. The work is done on a copy: the file you choose is not touched. Each piece is compared with the server by sampling, and missing or different ones are downloaded again. For a full check, enter the hash of the file below.
+it: File _parziale
+en: _Partial file
+it: Un file .crdownload o .part
+en: A .crdownload or .part file
+it: Lo stesso link da cui era partito
+en: The same link it started from
+it: _Nome finale
+en: Final _name
+it: Car_tella
+en: F_older
+it: Sfo_glia…
+en: Brow_se…
+it: Avanzate
+en: Advanced
+
+# FinestraImpostazioni.xaml
+it: Impostazioni
+en: Settings
+it: Sal_va
+en: _Save
+it: _Download
+en: _Downloads
+it: _Cartella predefinita
+en: Default _folder
+it: Cartella predefinita
+en: Default folder
+it: Connessio_ni per file
+en: _Connections per file
+it: Connessioni per file, da 1 a 256
+en: Connections per file, from 1 to 256
+it: Download _insieme
+en: Downloads at o_nce
+it: Quanti download insieme, da 1 a 20
+en: How many downloads at once, from 1 to 20
+it: Gli altri aspettano in coda.
+en: The others wait in the queue.
+it: _Limite globale
+en: Global li_mit
+it: Limite di velocità per tutti i download insieme
+en: Speed limit for all downloads together
+it: Usa anche i mirror indicati dal server
+en: Also use the mirrors suggested by the server
+it: Alcuni siti elencano altri indirizzi con lo stesso file. Li controllo prima di usarli. Non cerco nulla sul web e non dico a nessuno che cosa scarichi.
+en: Some sites list other addresses with the same file. They are checked before being used. Nothing is searched on the web and nobody is told what you download.
+it: _Browser
+en: _Browser
+it: Chiedi conferma per i download che arrivano dal browser
+en: Ask for confirmation for downloads coming from the browser
+it: Senza conferma partono subito nella cartella predefinita, con una notifica.
+en: Without confirmation they start right away in the default folder, with a notification.
+it: Proponi il download quando copio un link a un file
+en: Offer to download when I copy a link to a file
+it: Guarda solo i link che finiscono con un tipo di file da scaricare, come .zip o .iso. Il resto degli appunti viene ignorato.
+en: It only looks at links ending with a downloadable file type, such as .zip or .iso. Everything else in the clipboard is ignored.
+it: Browser collegati
+en: Connected browsers
+it: Scollega {0}
+en: Disconnect {0}
+it: Collegato il {0:d MMMM yyyy}
+en: Connected on {0:d MMMM yyyy}
+it: _Energia
+en: _Power
+it: Tieni sveglio il PC durante i download
+en: Keep the PC awake during downloads
+it: Finché un download è al lavoro, Windows non sospende il PC per inattività. Lo schermo può spegnersi. Quando i download finiscono o sono in pausa, o se esci dal programma, tutto torna come prima. Se sospendi tu il PC, si sospende lo stesso.
+en: While a download is running, Windows does not put the PC to sleep for inactivity. The screen can turn off. When downloads finish or are paused, or if you exit the program, everything goes back to normal. If you put the PC to sleep yourself, it still sleeps.
+it: Anche a batteria
+en: On battery too
+it: Il PC resta sveglio anche senza alimentatore, e la batteria si consuma più in fretta. Se la spegni, a batteria il PC si sospende come sempre e i download riprendono al risveglio. Alcuni portatili si sospendono comunque dopo qualche minuto: lo decide Windows.
+en: The PC stays awake even when unplugged, and the battery drains faster. If you turn this off, on battery the PC sleeps as usual and downloads resume when it wakes up. Some laptops go to sleep after a few minutes anyway: Windows decides.
+it: Anche nelle attese lunghe
+en: During long waits too
+it: Se manca la rete o il sito non risponde, il programma riprova da solo, anche per ore, e il PC resta sveglio per tutto il tempo. Se la spegni, dopo 10 minuti senza ricevere dati il PC può sospendersi. Al risveglio il programma riprova.
+en: If the network is down or the site is not responding, the program keeps retrying, even for hours, and the PC stays awake the whole time. If you turn this off, after 10 minutes without receiving data the PC can go to sleep. When it wakes up, the program tries again.
+it: _Programma
+en: _App
+it: Chiudendo la finestra, resta nell'area di notifica
+en: When the window is closed, stay in the notification area
+it: I download continuano. Per uscire davvero usa «Esci» dall'icona vicino all'orologio.
+en: Downloads continue. To really exit, use “Exit” from the icon next to the clock.
+it: Avvisa quando un download finisce o ha bisogno di te
+en: Notify me when a download finishes or needs attention
+it: Avvia con Windows
+en: Start with Windows
+it: Parte in silenzio nell'area di notifica e riprende i download interrotti.
+en: Starts silently in the notification area and resumes interrupted downloads.
+it: Aspetto
+en: Appearance
+it: Come _Windows
+en: Ma_tch Windows
+it: C_hiaro
+en: _Light
+it: Sc_uro
+en: Dar_k
+it: Lingua
+en: Language
+it: Come Windows
+en: Match Windows
+it: Disegna le finestre con la scheda grafica
+en: Draw windows with the graphics card
+it: Di solito non serve e occupa decine di MB in più. Può aiutare con schermi molto grandi o processori lenti. Se la spegni, la memoria si libera al prossimo avvio.
+en: Usually not needed, and it takes tens of MB more. It can help with very large screens or slow processors. If you turn it off, the memory is freed at the next start.
+
+# FinestraInformazioni.xaml
+it: Informazioni
+en: About
+it: Versione installata
+en: Installed version
+it: Ultima disponibile
+en: Latest available
+it: Novità
+en: What's new
+it: Download dell'aggiornamento
+en: Update download
+it: A_ggiorna adesso
+en: _Update now
+it: _Riprova
+en: _Retry
+it: _Pagina del progetto
+en: _Project page
+
+# FinestraLimite.xaml
+it: Puoi scrivere un valore tuo, per esempio «3,5 MB/s».
+en: You can type your own value, for example “3.5 MB/s”.
+it: A_pplica
+en: _Apply
+
+# FinestraPrincipale.xaml
+it: A_ggiungi
+en: _Add
+it: Aggiungi download (Ctrl+N)
+en: Add download (Ctrl+N)
+it: A_vvia
+en: _Start
+it: Avvia o riprendi (Spazio)
+en: Start or resume (Space)
+it: _Pausa
+en: _Pause
+it: Metti in pausa (Spazio)
+en: Pause (Space)
+it: _Rimuovi
+en: _Remove
+it: Togli dall'elenco (Canc)
+en: Remove from the list (Del)
+it: Versione e aggiornamenti (F1)
+en: Version and updates (F1)
+it: Versione e aggiornamenti
+en: Version and updates
+it: _Impostazioni
+en: Se_ttings
+it: Importa par_ziale
+en: _Import partial file
+it: Continua un file .crdownload o .part lasciato a metà da un altro programma
+en: Continue a .crdownload or .part file left unfinished by another program
+it: Elenco dei download
+en: Download list
+it: _Apri
+en: _Open
+it: Invio
+en: Enter
+it: Apri car_tella
+en: Open _folder
+it: Spazio
+en: Space
+it: _Copia link
+en: _Copy link
+it: Rin_nova link…
+en: Re_new link…
+it: Aggiungi _mirror…
+en: Add _mirror…
+it: _Limite di velocità…
+en: Speed _limit…
+it: Ric_omincia da zero…
+en: St_art over…
+it: _Rimuovi…
+en: _Remove…
+it: Canc
+en: Del
+it: Nome
+en: Name
+it: Avanzamento
+en: Progress
+it: Dimensione
+en: Size
+it: Velocità
+en: Speed
+it: Residuo
+en: Time left
+it: Connessioni
+en: Connections
+it: Stato
+en: Status
+it: Altezza dei dettagli
+en: Details height
+it: Limite per tutti i download insieme
+en: Limit for all downloads together
+it: Velocità totale
+en: Total speed
+
+# FinestraRinnovo.xaml
+it: Rinnova link
+en: Renew link
+it: Dal browser
+en: From the browser
+it: In attesa del download dal browser
+en: Waiting for the download from the browser
+it: Oppure incolla il link nuovo
+en: Or paste the new link
+it: Link nuovo
+en: New link
+it: _Usa questo link
+en: _Use this link
+it: Continua lo stesso
+en: Continue anyway
+it: Scarica come nuovo download
+en: Add as a new download
+
+# FinestraSpecchi.xaml
+it: Aggiungi mirror
+en: Add mirrors
+it: Controlla e a_ggiungi
+en: _Check and add
+it: Un mirror è un altro sito con lo stesso identico file. Lo uso insieme agli altri solo dopo aver confrontato dimensione e alcuni pezzi: se è diverso non prendo nemmeno un byte.
+en: A mirror is another site with the exact same file. It is used together with the others only after comparing the size and a few pieces: if it is different, not a single byte is taken from it.
+
+# PannelloAvanzate.xaml
+it: Re_ferer
+en: _Referer
+it: La pagina da cui parte il download
+en: The page the download starts from
+it: _User agent
+en: _User agent
+it: Vuoto va bene quasi sempre
+en: Empty is almost always fine
+it: Coo_kie
+en: Coo_kie
+it: nome=valore; altro=valore
+en: name=value; other=value
+it: Impron_ta attesa
+en: _Expected hash
+it: MD5, SHA-1, SHA-256 o SHA-512 pubblicata dal sito
+en: MD5, SHA-1, SHA-256 or SHA-512 published by the site
+
+# PannelloDettagli.xaml
+it: Seleziona un download per vedere quali parti del file ci sono già e da dove arrivano.
+en: Select a download to see which parts of the file are already here and where they come from.
+it: Rin_nova link
+en: Re_new link
+it: Ricomin_cia
+en: Start _over
+it: Già su disco
+en: On disk
+it: In arrivo
+en: Downloading
+it: Manca
+en: Missing
+it: Una connessione al lavoro
+en: A running connection
+it: Scaricati
+en: Downloaded
+it: Ripresa
+en: Resume
+it: Limite
+en: Limit
+it: Aggiungi _mirror
+en: Add _mirror
+it: Rimuovi il mirror selezionato
+en: Remove the selected mirror
+it: Fonti
+en: Sources
+it: Siti da cui arriva il file
+en: Sites the file comes from
+it: Sito
+en: Site
+it: Conn.
+en: Conn.
+
+# Messaggi del motore e del ponte, che li scrivono sempre in italiano: quelli del motore finiscono nei file di stato dei download.
+# Si riconoscono a frase composta, nell'ordine in cui stanno qui: {0} puo' essere a sua volta un messaggio di questo elenco.
+[motore]
+it: {0} Riprovo tra {1} s.
+en: {0} Retrying in {1} s.
+it: {0} Lo stato del download non si può salvare: controlla la cartella dati e lo spazio libero.
+en: {0} The state of the download can't be saved: check the data folder and the free space.
+it: Lo stato del download non si può salvare: controlla la cartella dati e lo spazio libero.
+en: The state of the download can't be saved: check the data folder and the free space.
+it: {0} Un mirror funziona, ma non posso controllare che sia lo stesso file: se ti fidi, incollalo in «Rinnova link».
+en: {0} A mirror works, but there is no way to check that it is the same file: if you trust it, paste it in “Renew link”.
+it: Impossibile importare: il server non accetta richieste parziali, quindi non si può controllare che cosa è già stato scaricato.
+en: Can't import: the server does not accept partial requests, so there is no way to check what has already been downloaded.
+it: Impossibile importare: {0}
+en: Can't import: {0}
+it: L'indirizzo non è valido: deve iniziare con http:// o https://.
+en: The address is not valid: it must start with http:// or https://.
+it: Il server reindirizza verso un indirizzo non valido.
+en: The server redirects to an invalid address.
+it: Il server reindirizza all'infinito: probabilmente serve accedere al sito.
+en: The server keeps redirecting: you probably need to sign in to the site.
+it: Il certificato di sicurezza del sito non è valido: connessione rifiutata.
+en: The site's security certificate is not valid: connection refused.
+it: Rete assente o indirizzo del server non trovato.
+en: No network, or server address not found.
+it: Impossibile collegarsi al server.
+en: Can't connect to the server.
+it: Il proxy di sistema non permette la connessione.
+en: The system proxy does not allow the connection.
+it: Connessione interrotta.
+en: Connection lost.
+it: Windows non permette di scrivere in questa cartella.
+en: Windows does not allow writing in this folder.
+it: Errore imprevisto ({0}).
+en: Unexpected error ({0}).
+it: Il file parziale è usato da un altro programma: chiudilo e riprendi.
+en: The partial file is in use by another program: close it and resume.
+it: La cartella di destinazione non è raggiungibile. I byte scaricati non sono stati toccati.
+en: The destination folder can't be reached. The downloaded bytes were not touched.
+it: Il disco di destinazione non accetta file così grandi (FAT32 si ferma a 4 GB).
+en: The destination disk does not accept files this large (FAT32 stops at 4 GB).
+it: Errore del disco (codice {0}).
+en: Disk error (code {0}).
+it: Disco pieno: libera spazio e riprendi. I byte già scaricati sono al sicuro.
+en: Disk full: free up some space and resume. The bytes already downloaded are safe.
+it: Questo download non è più nell'elenco.
+en: This download is no longer in the list.
+it: Il server non permette di riprendere: si usera' una sola connessione.
+en: The server does not allow resuming: a single connection will be used.
+it: La cartella di destinazione deve essere un percorso completo, per esempio D:\Download.
+en: The destination folder must be a full path, for example D:\Download.
+it: La cartella di destinazione non è valida.
+en: The destination folder is not valid.
+it: Il download è già completo.
+en: The download is already complete.
+it: Il file parziale da importare non esiste.
+en: The partial file to import does not exist.
+it: Questo indirizzo è già tra le fonti.
+en: This address is already one of the sources.
+it: Non accetta richieste parziali: una sola connessione.
+en: Does not accept partial requests: single connection only.
+it: Non accetta richieste parziali.
+en: Does not accept partial requests.
+it: In attesa di conoscere la dimensione del file.
+en: Waiting to know the size of the file.
+it: La dimensione del file è diversa.
+en: The file size is different.
+it: Il file sul server è cambiato da quando il download è iniziato.
+en: The file on the server has changed since the download started.
+it: In attesa di altri dati con cui confrontarlo.
+en: Waiting for more data to compare it with.
+it: Il contenuto è diverso: non è lo stesso file.
+en: The content is different: it is not the same file.
+it: La parte importata da un altro programma è stata controllata solo a campioni: se il file non si apre, scegli Ricomincia.
+en: The part imported from another program was only checked by sampling: if the file does not open, choose “Start over”.
+it: Il server non permette di riprendere: rileggo la parte già scaricata per controllarla.
+en: The server does not allow resuming: reading the part already downloaded again to check it.
+it: Il file sul server è più lungo di prima.
+en: The file on the server is longer than before.
+it: Il file sul server non coincide con la parte già scaricata.
+en: The file on the server does not match the part already downloaded.
+it: Un mirror permette più connessioni.
+en: A mirror allows more connections.
+it: Il server ha chiuso la connessione prima della fine.
+en: The server closed the connection before the end.
+it: Il file sul server è più corto di prima.
+en: The file on the server is shorter than before.
+it: Il server non ha dichiarato la dimensione: non si può sapere se il file è intero, controllalo.
+en: The server did not state the size: there is no way to know whether the file is whole, please check it.
+it: Funziona, ma non c'è nulla con cui confrontarlo: aspetto il link principale o un altro mirror.
+en: It works, but there is nothing to compare it with: waiting for the main link or another mirror.
+it: Il link principale non funziona più e i mirror per ora non rispondono.
+en: The main link no longer works and the mirrors are not responding for now.
+it: La cartella di destinazione non è raggiungibile: ricollega il disco e riprendi. Lo stato è conservato.
+en: The destination folder can't be reached: reconnect the disk and resume. The state is kept.
+it: Spazio insufficiente: servono ancora {0}, liberi {1}. I byte già scaricati sono al sicuro.
+en: Not enough space: {0} more needed, {1} free. The bytes already downloaded are safe.
+it: Alcuni byte vanno riscaricati.
+en: Some bytes need to be downloaded again.
+it: Il file parziale è più corto del previsto.
+en: The partial file is shorter than expected.
+it: L'impronta non corrisponde: il file scaricato non è quello atteso. Controlla l'impronta o scegli Ricomincia.
+en: The hash does not match: the downloaded file is not the expected one. Check the hash or choose “Start over”.
+it: L'impronta attesa non è valida: servono 32, 40, 64 o 128 cifre esadecimali.
+en: The expected hash is not valid: it must be 32, 40, 64 or 128 hexadecimal digits.
+it: File parziale chiuso.
+en: Partial file closed.
+it: Il link salvato non si può leggere con questo utente o PC: serve un link nuovo. I byte scaricati restano.
+en: The saved link can't be read by this user or PC: a new link is needed. The downloaded bytes are kept.
+it: Il sito risponde con una pagina web al posto del file: il link è scaduto o serve accedere.
+en: The site responds with a web page instead of the file: the link has expired or you need to sign in.
+it: Il server chiede di rallentare (429).
+en: The server asks to slow down (429).
+it: Il server è occupato (503).
+en: The server is busy (503).
+it: Il server ha un problema temporaneo ({0}).
+en: The server has a temporary problem ({0}).
+it: Il proxy di sistema richiede un accesso (407).
+en: The system proxy requires a sign-in (407).
+it: Il server non accetta l'intervallo richiesto (416).
+en: The server does not accept the requested range (416).
+it: Il file non si trova più a questo indirizzo ({0}): serve un link nuovo.
+en: The file is no longer at this address ({0}): a new link is needed.
+it: Il server rifiuta il link ({0}): è scaduto o serve accedere.
+en: The server refuses the link ({0}): it has expired or you need to sign in.
+it: Risposta inattesa del server ({0}).
+en: Unexpected response from the server ({0}).
+it: Il server risponde con un intervallo non valido.
+en: The server responds with an invalid range.
+it: Il file sul server è cambiato durante il download.
+en: The file on the server changed during the download.
+it: Il server risponde con un intervallo diverso da quello chiesto.
+en: The server responds with a different range from the one requested.
+it: Il file sul server è cambiato.
+en: The file on the server has changed.
+it: Sul server c'è un file diverso: era di {0} byte, ora è di {1}.
+en: There is a different file on the server: it was {0} bytes, now it is {1}.
+it: Il server non accetta richieste parziali.
+en: The server does not accept partial requests.
+it: Il server dà risposte che si contraddicono.
+en: The server gives contradictory responses.
+it: Il file sul server è appena cambiato.
+en: The file on the server has just changed.
+it: Il server ha smesso di accettare richieste parziali.
+en: The server stopped accepting partial requests.
+it: Il collegamento con il browser non è disponibile: le porte da {0} a {1} sono occupate da altri programmi.
+en: The connection with the browser is not available: ports {0} to {1} are in use by other programs.
+it: Dati non validi: {0}.
+en: Invalid data: {0}.
+it: il corpo
+en: the body
+it: nome
+en: name
+it: codice
+en: code
+it: Origine non ammessa.
+en: Origin not allowed.
+it: Metodo non ammesso.
+en: Method not allowed.
+it: Richiesta non ammessa.
+en: Request not allowed.
+it: Serve application/json.
+en: application/json is required.
+it: Browser non collegato.
+en: Browser not connected.
+it: Percorso sconosciuto.
+en: Unknown path.
+it: {0} non accetta collegamenti in questo momento.
+en: {0} is not accepting connections right now.
+it: Tempo scaduto: riprova.
+en: Time is up: try again.
+it: Collegamento rifiutato in {0}.
+en: Connection rejected in {0}.
+it: {0} non riesce a salvare il collegamento.
+en: {0} can't save the connection.
+it: Richiesta non valida.
+en: Invalid request.
+it: Host non ammesso.
+en: Host not allowed.
+it: Intestazioni troppo grandi.
+en: Headers too large.
+it: Richiesta troppo lenta.
+en: Request too slow.
+it: Troppe intestazioni.
+en: Too many headers.
+it: Serve HTTP/1.1.
+en: HTTP/1.1 is required.
+it: Transfer-Encoding non ammesso.
+en: Transfer-Encoding not allowed.
+it: Richiesta troppo grande.
+en: Request too large.
+it: Manca Content-Length.
+en: Content-Length is missing.
+it: Richiesta incompleta.
+en: Incomplete request.
+it: C'è già una richiesta di collegamento aperta nell'app.
+en: There is already a connection request open in the app.
+it: Troppi tentativi rifiutati: riprova tra {0} secondi.
+en: Too many rejected attempts: try again in {0} seconds.

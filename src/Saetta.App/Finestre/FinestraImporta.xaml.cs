@@ -41,7 +41,7 @@ public partial class FinestraImporta : FinestraBase
         try { if (Path.IsPathFullyQualified(percorso)) file = new FileInfo(percorso); }
         catch (Exception x) when (x is ArgumentException or NotSupportedException or IOException) { }
         var esiste = file is { Exists: true };
-        NotaFile.Text = percorso.Length == 0 ? "" : esiste ? $"{Formato.Dimensione(file!.Length)} da controllare. Serve altrettanto spazio per la copia." : "Questo file non c'è.";
+        NotaFile.Text = percorso.Length == 0 ? "" : esiste ? T($"{Formato.Dimensione(file!.Length)} da controllare. Serve altrettanto spazio per la copia.") : T("Questo file non c'è.");
         if (Nome.Text == _proposto) Nome.Text = _proposto = NomeDaParziale(percorso);
         Importa.IsEnabled = esiste && Collegamenti.Valido(Indirizzo.Text.Trim());
     }
@@ -50,8 +50,8 @@ public partial class FinestraImporta : FinestraBase
     {
         var scelta = new OpenFileDialog
         {
-            Title = "Scegli il file parziale",
-            Filter = "Download incompleti|" + string.Join(";", Estensioni.Select(x => "*" + x)) + "|Tutti i file|*.*",
+            Title = T("Scegli il file parziale"),
+            Filter = $"{T("Download incompleti")}|{string.Join(";", Estensioni.Select(x => "*" + x))}|{T("Tutti i file")}|*.*",
         };
         if (scelta.ShowDialog(this) == true) Parziale.Text = scelta.FileName;
     }
@@ -62,13 +62,13 @@ public partial class FinestraImporta : FinestraBase
     private async void SuImporta(object _, RoutedEventArgs e)
     {
         var cartella = Cartella.Text.Trim();
-        if (!Sistema.CartellaAccettabile(cartella)) { Annuncia(Esito, "La cartella non è valida: serve un percorso completo, per esempio D:\\Download.", "Errore"); Cartella.Focus(); return; }
+        if (!Sistema.CartellaAccettabile(cartella)) { Annuncia(Esito, T("La cartella non è valida: serve un percorso completo, per esempio D:\\Download."), "Errore"); Cartella.Focus(); return; }
         if (Avanzate.Problema() is { } problema) { Annuncia(Esito, problema, "Errore"); return; }
 
         var lavoro = _lavoro = new CancellationTokenSource();
         Campi.IsEnabled = Importa.IsEnabled = false;
         Attesa.Visibility = Visibility.Visible;
-        Annuncia(Esito, "Copio il file e confronto i pezzi con il server. Con file grandi servono alcuni minuti.");
+        Annuncia(Esito, T("Copio il file e confronto i pezzi con il server. Con file grandi servono alcuni minuti."));
         try
         {
             var richiesta = Avanzate.Applica(new RichiestaDownload { Url = Indirizzo.Text.Trim() }) with
@@ -85,7 +85,7 @@ public partial class FinestraImporta : FinestraBase
         catch (Exception x)
         {
             Registro.Errore("Importazione", x);
-            Annuncia(Esito, Errori.Testo(x) + " Il file originale è intatto.", "Errore");
+            Annuncia(Esito, T($"{Errori.Testo(x)} Il file originale è intatto."), "Errore");
         }
         finally
         {

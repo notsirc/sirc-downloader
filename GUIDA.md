@@ -1,5 +1,7 @@
 # Sirc Downloader: guida
 
+[English](GUIDE.md)
+
 Scarica i file con molte connessioni insieme, riprende da dove era rimasto e prende i download dal browser. Niente servizi, pubblicità o torrent.
 
 ## Avvio
@@ -13,6 +15,24 @@ In entrambi i casi elenco dei download e impostazioni stanno nella cartella `dat
 Chiudendo la finestra il programma resta nell'area di notifica, vicino all'orologio. Per uscire del tutto: clic destro sull'icona, **Esci**.
 
 Per occupare poca memoria le finestre non usano la scheda grafica. Se su uno schermo molto grande le vedi lente, accendi **Disegna le finestre con la scheda grafica** in **Impostazioni**, scheda **Programma**.
+
+## Lingua
+
+Il programma è in italiano se Windows è in italiano, altrimenti in inglese. Puoi scegliere in **Impostazioni**, scheda **Programma**: cambia subito. Numeri e date seguono la lingua. L'estensione del browser per ora è solo in italiano.
+
+## Sospensione del PC
+
+Finché un download è al lavoro, il PC non si sospende per inattività. Lo schermo può spegnersi. Quando i download finiscono o sono in pausa, tutto torna come prima. In **Impostazioni**, scheda **Energia**, puoi cambiare:
+
+- **Tieni sveglio il PC durante i download:** l'opzione principale.
+- **Anche a batteria:** se la spegni, a batteria il PC si sospende come sempre.
+- **Anche nelle attese lunghe:** se la spegni, dopo 10 minuti senza ricevere dati (rete assente, sito che non risponde) il PC può sospendersi.
+
+Se sospendi tu il PC, si sospende lo stesso. Al risveglio i download riprendono da dove erano.
+
+## Barra delle applicazioni
+
+L'icona nella barra mostra l'avanzamento complessivo. Diventa rossa se un download ha bisogno di te, e torna normale quando guardi la finestra.
 
 ## Aggiornare
 
@@ -67,7 +87,7 @@ Solo per l'autore del progetto.
 
 1. Aumenta `<Version>` in `src\Directory.Build.props`.
 2. In PowerShell 7 esegui `.\crea-rilascio.ps1`. Crea installer, firma e zip dell'estensione per Chrome in `rilascio\<versione>`, e non pubblica nulla.
-3. Su GitHub crea un rilascio con etichetta `v1.2.0` (il numero della versione), scrivi le novità e allega **tutti e tre** i file.
+3. Su GitHub crea un rilascio con etichetta `v1.3.0` (il numero della versione) e allega **tutti e tre** i file. Scrivi le novità in due parti, `## Italiano` e `## English`: la finestra **?** mostra solo quella nella lingua dell'utente.
 4. Se è cambiata l'estensione di Firefox, crea lo zip con `.\prepara-pacchetto.ps1 -Versione <numero più alto>` e caricalo nella sua pagina su addons.mozilla.org.
 
 La prima volta lo script crea la chiave di firma in `chiavi`. Fanne subito una copia su una chiavetta con `.\crea-rilascio.ps1 -CopiaChiave F:\chiave-sirc`: chiede una password e la protegge. **Non pubblicarla e non perderla:** senza, chi ha già il programma non può più aggiornarlo con il pulsante.

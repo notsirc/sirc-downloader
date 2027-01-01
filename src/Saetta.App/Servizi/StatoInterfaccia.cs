@@ -13,6 +13,12 @@ public sealed class StatoInterfaccia
     public double Larghezza { get; set; } = 1080;
     public double Altezza { get; set; } = 800;
     public bool Ingrandita { get; set; }
+    /// <summary>"Sistema", "Italiano" o "English". Sta qui e non tra le impostazioni del motore perche' serve prima che il motore si carichi.</summary>
+    public string Lingua { get; set; } = "Sistema";
+    /// <summary>Il PC non si sospende mentre un download e' al lavoro. Le altre due valgono solo se questa e' accesa.</summary>
+    public bool TieniSveglio { get; set; } = true;
+    public bool SveglioABatteria { get; set; } = true;
+    public bool SveglioInAttesa { get; set; } = true;
 
     private string? _percorso;
     private static readonly JsonSerializerOptions Opzioni = new()

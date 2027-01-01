@@ -66,8 +66,8 @@ public sealed class MappaSegmenti : FrameworkElement
         if (voce.Dimensione is not > 0 && voce.Stato != StatoDownload.Completato)
         {
             Scritta(dc, voce.Stato is StatoDownload.InCoda or StatoDownload.Connessione
-                ? "La mappa compare appena il server risponde."
-                : "Il server non dichiara la dimensione: niente mappa, ma i byte arrivano lo stesso.");
+                ? T("La mappa compare appena il server risponde.")
+                : T("Il server non dichiara la dimensione: niente mappa, ma i byte arrivano lo stesso."));
             return;
         }
 
@@ -151,7 +151,7 @@ public sealed class MappaSegmenti : FrameworkElement
 
     private void Scritta(DrawingContext dc, string testo)
     {
-        var scritta = new FormattedText(testo, Formato.Italiano, FlowDirection.LeftToRight,
+        var scritta = new FormattedText(testo, Lingua.Cultura, FlowDirection.LeftToRight,
             new Typeface((FontFamily?)TryFindResource("CarattereTesto") ?? SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
             13, Testo, VisualTreeHelper.GetDpi(this).PixelsPerDip)
         { MaxTextWidth = Math.Max(20, ActualWidth - 32), MaxLineCount = 2, Trimming = TextTrimming.CharacterEllipsis };
@@ -173,12 +173,12 @@ public sealed class MappaSegmenti : FrameworkElement
         foreach (var s in voce.Segmenti)
         {
             if (qui < s.Inizio || qui >= s.Fine) continue;
-            var parte = $"Da {Formato.Dimensione(s.Inizio)} a {Formato.Dimensione(s.Fine)}";
+            var (da, a) = (Formato.Dimensione(s.Inizio), Formato.Dimensione(s.Fine));
             var totale = Math.Max(1, s.Fine - s.Inizio);
-            return s.Scaricati >= totale ? parte + ": presente"
-                : s.Attivo ? $"{parte}: in arrivo, {s.Scaricati * 100 / totale}%"
-                : s.Scaricati > 0 ? $"{parte}: ferma al {s.Scaricati * 100 / totale}%"
-                : parte + ": manca";
+            return s.Scaricati >= totale ? T($"Da {da} a {a}: presente")
+                : s.Attivo ? T($"Da {da} a {a}: in arrivo, {s.Scaricati * 100 / totale}%")
+                : s.Scaricati > 0 ? T($"Da {da} a {a}: ferma al {s.Scaricati * 100 / totale}%")
+                : T($"Da {da} a {a}: manca");
         }
         return null;
     }
@@ -192,9 +192,10 @@ public sealed class MappaSegmenti : FrameworkElement
         protected override string GetNameCore()
         {
             var voce = ((MappaSegmenti)Owner).Voce;
-            if (voce is null) return "Mappa del file";
+            if (voce is null) return T("Mappa del file");
             var percento = Formato.Percentuale(voce);
-            return $"Mappa del file: {(percento.Length > 0 ? percento + " presente" : "dimensione sconosciuta")}, {Formato.Plurale(voce.Segmenti.Count(s => s.Attivo), "connessione attiva", "connessioni attive")}";
+            var attive = Formato.Plurale(voce.Segmenti.Count(s => s.Attivo), T("connessione attiva"), T("connessioni attive"));
+            return percento.Length > 0 ? T($"Mappa del file: {percento} presente, {attive}") : T($"Mappa del file: dimensione sconosciuta, {attive}");
         }
     }
 }

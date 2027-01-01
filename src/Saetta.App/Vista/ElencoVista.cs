@@ -11,7 +11,7 @@ public enum Filtro { Tutti, InCorso, Completati, DaSistemare }
 
 /// <summary>
 /// Specchio dell'elenco del motore sul thread dell'interfaccia. Gli eventi (fino a 4 al secondo per download, da thread qualsiasi)
-/// segnano solo quali voci sono cambiate; un passaggio ogni 150 ms al massimo (uno al secondo senza finestra) legge la fotografia piu' recente di ognuna.
+/// segnano solo quali voci sono cambiate; un passaggio ogni 150 ms al massimo (uno al secondo senza finestra sullo schermo) legge la fotografia piu' recente di ognuna.
 /// </summary>
 public sealed class ElencoVista : IDisposable
 {
@@ -28,8 +28,20 @@ public sealed class ElencoVista : IDisposable
     public ListCollectionView Vista { get; }
     public Filtro Filtro { get; private set; } = Filtro.Tutti;
 
-    /// <summary>false = nessuno guarda l'elenco: basta un passaggio al secondo, per l'icona vicino all'orologio e le notifiche.</summary>
-    public bool InVista { get => _inVista; set => _inVista = value; }
+    /// <summary>
+    /// false = nessuno guarda l'elenco (finestra chiusa o ridotta a icona): basta un passaggio al secondo, per icone e notifiche.
+    /// Tornando in vista l'elenco si aggiorna subito, senza aspettare il passaggio gia' in programma.
+    /// </summary>
+    public bool InVista
+    {
+        get => _inVista;
+        set
+        {
+            if (_inVista == value) return;
+            _inVista = value;
+            if (value) Passaggio();
+        }
+    }
 
     /// <summary>Dopo ogni passaggio: totali e dettagli vanno ridisegnati una volta sola.</summary>
     public event Action? Aggiornato;
