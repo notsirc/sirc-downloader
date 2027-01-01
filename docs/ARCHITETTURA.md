@@ -140,7 +140,7 @@ Si toccano solo i nomi scritti in `file-installati.txt`. `dati` non può farne p
 
 ## Memoria
 
-Vicino all'orologio il programma deve pesare poco: circa 20 MB privati se non si apre mai la finestra, sotto i 40 dopo l'uso. La RAM occupata davvero (il working set) sta tra 10 e 25 MB.
+Vicino all'orologio il programma deve pesare poco: circa 20 MB privati se non si apre mai la finestra, sotto i 40 dopo l'uso. La RAM occupata davvero (il working set, librerie condivise comprese) scende a 10-15 MB a riposo. Con l'estensione del browser collegata risale piano fino a 30-40: ogni minuto chiede `/v1/stato`, e Windows rimette in RAM le parti di .NET che servono per rispondere. Non è una perdita: la salita rallenta da sola e la parte solo del programma resta intorno a 10 MB.
 
 - **Le finestre le disegna il processore** (`RenderMode.SoftwareOnly`, deciso in `App` prima di ogni finestra). La scheda grafica costa circa 60 MB che Windows non restituisce fino alla chiusura del programma, e durante un download il processore lavora lo stesso. Si può accendere nelle impostazioni (`UsaSchedaGrafica`).
 - **`Regia.Finestra` è `null` quando la finestra è chiusa.** Si crea in `MostraFinestra()` e si distrugge alla chiusura: chi vive più a lungo di lei non deve tenerne un riferimento o un evento. Filtro, selezione e colonne passano da `FinestraPrincipale.Aspetto`. Le finestre legate a lei, come un rinnovo in attesa, si staccano prima e restano aperte.
